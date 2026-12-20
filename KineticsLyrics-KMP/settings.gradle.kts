@@ -2,6 +2,7 @@ rootProject.name = "KineticLyricsKMP"
 
 pluginManagement {
     repositories {
+        maven("https://maven.aliyun.com/repository/google")
         google()
         mavenCentral()
         gradlePluginPortal()
@@ -10,6 +11,7 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
+        maven("https://maven.aliyun.com/repository/google")
         google()
         mavenCentral()
     }

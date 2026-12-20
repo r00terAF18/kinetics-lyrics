@@ -14,7 +14,7 @@ html.inv #gpu-wrap,html.inv #hud,html.inv #theme-overlay,html.inv #clk,html.inv 
 #gpu-wrap canvas{display:block;width:100%!important;height:100%!important}
 
 #hud{position:fixed;inset:0;pointer-events:none;z-index:20}
-#hud #sync{pointer-events:auto;z-index:21}
+#hud #sync,#hud #style-bar{pointer-events:auto;z-index:21}
 
 #info{position:absolute;left:calc(var(--rw,100vw)*.032);bottom:calc(var(--rh,100vh)*(.036 + var(--hudlift,0)));display:flex;align-items:center;gap:14px;font-family:"Segoe UI Variable Text","Segoe UI",sans-serif;opacity:.88;transition:opacity .4s}
 #art{width:54px;height:54px;border-radius:6px;object-fit:cover;background:#1a1a22;box-shadow:0 6px 24px rgba(0,0,0,.55)}
@@ -23,10 +23,14 @@ html.inv #gpu-wrap,html.inv #hud,html.inv #theme-overlay,html.inv #clk,html.inv 
 #bar{width:180px;height:2px;background:rgba(255,255,255,.16);margin-top:8px;border-radius:2px;overflow:hidden}
 #bar i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--accent);will-change:transform}
 
+#style-bar{position:absolute;right:calc(var(--rw,100vw)*.032);bottom:calc(var(--rh,100vh)*(.036 + var(--hudlift,0)) + 52px);display:flex;gap:6px;align-items:center;font:12px Consolas,monospace;opacity:.8;transition:opacity .2s}
+#style-bar:hover{opacity:1}
+#style-bar button,#sync button{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.18);border-radius:4px;padding:4px 8px;font:inherit;cursor:pointer;transition:all .15s}
+#style-bar button:hover,#sync button:hover{border-color:var(--accent);color:var(--accent)}
+#style-bar button.active{border-color:var(--accent);background:rgba(255,255,255,.16);color:#fff;box-shadow:0 0 10px var(--accent)}
+
 #sync{position:absolute;right:calc(var(--rw,100vw)*.032);bottom:calc(var(--rh,100vh)*(.036 + var(--hudlift,0)) + 22px);display:flex;gap:6px;align-items:center;font:12px Consolas,monospace;opacity:.8;transition:opacity .2s}
 #sync:hover{opacity:1}
-#sync button{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.18);border-radius:4px;padding:4px 8px;font:inherit;cursor:pointer}
-#sync button:hover{border-color:var(--accent);color:var(--accent)}
 #nv{min-width:52px;text-align:center}
 #status{position:absolute;right:calc(var(--rw,100vw)*.032);bottom:calc(var(--rh,100vh)*(.036 + var(--hudlift,0)));font:12px Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;opacity:.48}
 #genius-link{position:absolute;right:calc(var(--rw,100vw)*.032);bottom:calc(var(--rh,100vh)*(.036 + var(--hudlift,0)) + 58px);display:none;pointer-events:auto;color:var(--accent);font:11px Consolas,monospace;letter-spacing:.12em;text-decoration:none;padding:5px 8px;border:1px solid rgba(255,255,255,.25);background:rgba(5,8,14,.78)}
@@ -35,88 +39,118 @@ body[data-style="cyberpunk"] #genius-link{border-radius:0;border-color:rgba(0,24
 body[data-style="synthwave"] #genius-link{border-color:rgba(255,92,190,.55);background:rgba(20,5,35,.86);color:#00efff}
 #mm-tracking{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 
-#style-bar{position:absolute;right:calc(var(--rw,100vw)*.032);bottom:calc(var(--rh,100vh)*(.036 + var(--hudlift,0)) + 52px);display:flex;gap:6px;align-items:center;font:11px Consolas,monospace;opacity:.82;transition:opacity .2s}
-#style-bar:hover{opacity:1}
-#style-bar button{pointer-events:auto;background:rgba(8,10,18,.82);color:var(--text);border:1px solid rgba(255,255,255,.2);padding:5px 8px;font:inherit;letter-spacing:.06em;cursor:pointer}
-#style-bar button.active{border-color:var(--accent);color:#fff;box-shadow:0 0 12px var(--accent)}
-#theme-overlay{position:fixed;inset:0;z-index:14;overflow:hidden;pointer-events:none;display:none;font-family:Consolas,"Cascadia Mono",monospace}
-#theme-overlay:before{content:"";position:absolute;inset:0;opacity:0;pointer-events:none}
-#synth-ui,#cyber-ui,#cyber-mark,#brainrot-ui{display:none;position:absolute}
-body[data-style="synthwave"] #theme-overlay,body[data-style="cyberpunk"] #theme-overlay,body[data-style="brainrot"] #theme-overlay{display:block}
-body[data-style="synthwave"] #synth-ui,body[data-style="cyberpunk"] #cyber-ui,body[data-style="cyberpunk"] #cyber-mark,body[data-style="brainrot"] #brainrot-ui{display:block}
-body[data-style="synthwave"] #theme-overlay:before{opacity:.19;background:repeating-linear-gradient(0deg,rgba(255,255,255,.11) 0 1px,transparent 1px 4px);animation:vhs-roll 16s linear infinite}
-body[data-style="cyberpunk"] #theme-overlay:before{opacity:.2;background:repeating-linear-gradient(0deg,rgba(0,240,255,.2) 0 1px,transparent 1px 4px),linear-gradient(90deg,rgba(255,0,60,.06),transparent 18%,transparent 82%,rgba(0,240,255,.06));animation:crt-roll 10s linear infinite}
-body[data-style="brainrot"] #theme-overlay:before{opacity:.1;background:repeating-linear-gradient(0deg,rgba(0,255,102,.18) 0 1px,transparent 1px 5px),linear-gradient(115deg,rgba(255,0,229,.07),transparent 42%,rgba(0,255,255,.06));animation:crt-roll 18s linear infinite}
-body[data-style="synthwave"] #art{border:1px solid #ff2a85;box-shadow:0 0 20px rgba(255,42,133,.6)}
-body[data-style="synthwave"] #info{padding:10px;background:linear-gradient(100deg,rgba(23,6,37,.86),rgba(23,6,37,.12));border:1px solid rgba(255,42,133,.36);border-left:3px solid #ff2a85}
-body[data-style="synthwave"] #t{font-family:"Trebuchet MS",Impact,sans-serif;letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 10px #ff2a85,2px 0 rgba(0,240,255,.3)}
-body[data-style="synthwave"] #a{font:11px Consolas,monospace;letter-spacing:.1em;color:#8ff7ff}
-body[data-style="cyberpunk"] #art{border-radius:0;clip-path:polygon(0 0,100% 0,100% 84%,84% 100%,0 100%);border:1px solid #fcee09;filter:saturate(.78) contrast(1.15)}
-body[data-style="cyberpunk"] #info{padding:9px;background:linear-gradient(100deg,rgba(2,9,14,.92),rgba(2,9,14,.2));border:1px solid rgba(0,240,255,.34);border-left:3px solid #fcee09;box-shadow:5px 5px 0 rgba(255,0,60,.15)}
-body[data-style="cyberpunk"] #t{font:700 14px Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#fcee09;text-shadow:2px 0 rgba(255,0,60,.6),-2px 0 rgba(0,240,255,.5)}
-body[data-style="cyberpunk"] #a{font:10px Consolas,monospace;letter-spacing:.1em;color:#8debf0}
+/* Theme-specific HUD polish */
+body[data-style="synthwave"] #art{border:1px solid #ff2a85;box-shadow:0 0 18px rgba(255,42,133,.55)}
+body[data-style="synthwave"] #t{font-family:"Trebuchet MS",Impact,sans-serif;letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 8px #ff2a85}
+body[data-style="synthwave"] #bar i{box-shadow:0 0 8px #00f0ff}
+
+body[data-style="cyberpunk"] #art{border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);border:1px solid #fcee09}
+body[data-style="cyberpunk"] #t{font-family:Consolas,"Cascadia Mono",monospace;letter-spacing:2px;text-transform:uppercase;color:#fcee09}
+body[data-style="cyberpunk"] #style-bar button,body[data-style="cyberpunk"] #sync button{border-radius:0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+
+/* A light, full-screen finish keeps each theme present without sitting on the lyrics. */
+#theme-overlay{position:fixed;inset:0;z-index:12;overflow:hidden;pointer-events:none;display:none}
+#theme-overlay:before,#theme-overlay:after{content:"";position:absolute;inset:0;pointer-events:none}
+#theme-overlay:after{z-index:0;background:radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,.44) 100%);opacity:.46}
+.theme-ui{position:absolute;z-index:1;font-family:Consolas,"Cascadia Mono",monospace;pointer-events:none}
+#synth-ui,#cyber-ui,#cyber-mark,#brainrot-ui{display:none}
+
+/* SYNTHWAVE // a living VHS title card */
+body[data-style="synthwave"] #theme-overlay{display:block}
+body[data-style="synthwave"] #synth-ui{display:block}
+body[data-style="synthwave"] #theme-overlay:before{
+  opacity:.27;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0,rgba(255,255,255,.12) 1px,transparent 1px,transparent 4px);
+  animation:vhs-roll 18s linear infinite
+}
+#synth-ui{inset:0;color:#ffb6df;text-shadow:0 0 10px rgba(255,42,133,.7);font-size:11px;letter-spacing:.18em}
+#synth-topline{position:absolute;left:3.2%;right:3.2%;top:3.5%;display:flex;align-items:center;justify-content:space-between;opacity:.82}
+#synth-brand{font:900 clamp(13px,1.3vw,23px)/1 "Trebuchet MS",Impact,sans-serif;letter-spacing:.32em;color:#ff5ebc;text-transform:uppercase;text-shadow:0 0 14px rgba(255,42,133,.8)}
+#synth-rds{margin-left:18px;color:#80f8ff;font-size:10px;letter-spacing:.24em;text-align:right;text-shadow:0 0 9px rgba(0,240,255,.7)}
+#synth-osd{position:absolute;left:50%;top:8%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:7px 10px;border:1px solid rgba(255,94,188,.42);background:linear-gradient(100deg,rgba(20,5,35,.76),rgba(44,8,49,.18));box-shadow:0 0 22px rgba(255,42,133,.12);letter-spacing:.18em;font-size:9px;white-space:nowrap}
+#synth-osd .rec{display:inline-flex;align-items:center;gap:7px;color:#fff0f8}
+#synth-osd .rec i{width:7px;height:7px;border-radius:50%;background:#ff356f;box-shadow:0 0 10px #ff356f;animation:rec-blink 1.2s steps(2,end) infinite}
+#synth-counter{display:flex;align-items:center;gap:9px;color:#82f6ff}
+#synth-tape{width:clamp(70px,8vw,150px);height:3px;background:rgba(130,246,255,.2);overflow:hidden}
+#synth-tape i{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#ff3caa,#00efff);box-shadow:0 0 9px #00efff}
+#synth-stamp{position:absolute;right:3.2%;top:11%;color:#ffc857;font-size:9px;letter-spacing:.26em;opacity:.72;text-align:right}
+body[data-style="synthwave"] #info{padding:10px 13px 10px 10px;border:1px solid rgba(255,42,133,.28);border-left:3px solid #ff2a85;background:linear-gradient(105deg,rgba(16,5,30,.82),rgba(16,5,30,.08));box-shadow:0 0 26px rgba(255,42,133,.14)}
+body[data-style="synthwave"] #t{font-family:"Trebuchet MS",Impact,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#fff1fa;text-shadow:0 0 8px #ff2a85,2px 0 rgba(0,240,255,.26)}
+body[data-style="synthwave"] #a{font-family:Consolas,monospace;letter-spacing:.08em;color:#8ff7ff}
+body[data-style="synthwave"] #style-bar button,body[data-style="synthwave"] #sync button{border-color:rgba(255,92,190,.45);border-radius:2px;background:rgba(20,5,35,.78);box-shadow:inset 0 0 12px rgba(255,42,133,.08);text-shadow:0 0 8px rgba(0,240,255,.4)}
+body[data-style="synthwave"] #style-bar button.active,body[data-style="synthwave"] #sync button:hover{border-color:#00efff;color:#fff;box-shadow:0 0 12px rgba(0,240,255,.48),inset 0 0 10px rgba(0,240,255,.16)}
+
+/* CYBERPUNK // a hostile, noisy city network leaking through the glass */
+body[data-style="cyberpunk"] #theme-overlay{display:block}
+body[data-style="cyberpunk"] #cyber-ui,body[data-style="cyberpunk"] #cyber-mark{display:block}
+body[data-style="cyberpunk"] #theme-overlay:before{
+  opacity:.19;
+  background:repeating-linear-gradient(0deg,rgba(0,240,255,.19) 0,rgba(0,240,255,.19) 1px,transparent 1px,transparent 4px),linear-gradient(90deg,rgba(255,0,60,.06),transparent 17%,transparent 83%,rgba(0,240,255,.055));
+  animation:crt-drift 11s linear infinite
+}
+#cyber-ui{left:3.2%;top:3.2%;width:min(310px,27vw);color:#bffaff;text-shadow:0 0 8px rgba(0,240,255,.45);font-size:10px;letter-spacing:.1em}
+#cyber-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 7px 9px;border-left:3px solid #fcee09;border-bottom:1px solid rgba(0,240,255,.52);background:linear-gradient(90deg,rgba(5,12,18,.84),rgba(5,12,18,.18));text-transform:uppercase}
+#cyber-head strong{color:#fcee09;font-size:11px;letter-spacing:.2em}
+#cyber-head span:last-child{color:#ff3154;font-size:9px}
+#cyber-log{margin-top:7px;padding:8px 9px;border-left:1px solid rgba(0,240,255,.34);background:linear-gradient(90deg,rgba(2,9,14,.64),transparent);color:rgba(166,244,247,.7);font:9px/1.65 Consolas,"Cascadia Mono",monospace;white-space:pre;letter-spacing:.045em}
+#cyber-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;color:rgba(252,238,9,.78);font-size:8px;letter-spacing:.18em;text-transform:uppercase}
+#cyber-spectrum{display:flex;align-items:flex-end;gap:2px;height:13px;width:60px}
+#cyber-spectrum i{flex:1;height:100%;transform:scaleY(var(--level,.08));transform-origin:bottom;background:#00f0ff;box-shadow:0 0 5px rgba(0,240,255,.6)}
+#cyber-mark{position:absolute;right:3.2%;top:3.4%;display:flex;align-items:center;gap:8px;padding:7px 10px;border-right:2px solid #ff003c;background:linear-gradient(270deg,rgba(28,4,12,.68),transparent);color:rgba(255,255,255,.64);font-size:9px;letter-spacing:.2em;text-align:right}
+#cyber-mark b{color:#ff3154;font-weight:700}
+#cyber-mark i{width:6px;height:6px;background:#ff003c;box-shadow:0 0 8px #ff003c;animation:rec-blink .8s steps(2,end) infinite}
+body[data-style="cyberpunk"] #info{padding:9px 12px 9px 9px;border:1px solid rgba(0,240,255,.36);border-left:3px solid #fcee09;border-radius:0;background:linear-gradient(100deg,rgba(2,9,14,.9),rgba(2,9,14,.22));box-shadow:5px 5px 0 rgba(255,0,60,.15),0 0 22px rgba(0,240,255,.12)}
+body[data-style="cyberpunk"] #art{filter:saturate(.8) contrast(1.18)}
+body[data-style="cyberpunk"] #t{color:#fcee09;text-shadow:2px 0 rgba(255,0,60,.55),-2px 0 rgba(0,240,255,.48),0 0 11px rgba(252,238,9,.42)}
+body[data-style="cyberpunk"] #a{color:#8debf0;font:11px Consolas,"Cascadia Mono",monospace;letter-spacing:.08em}
 body[data-style="cyberpunk"] #bar{height:3px;border-radius:0;background:rgba(0,240,255,.16)}
-body[data-style="cyberpunk"] #bar i{background:linear-gradient(90deg,#00f0ff,#fcee09,#ff003c);box-shadow:0 0 10px #00f0ff}
-body[data-style="cyberpunk"] #style-bar button,body[data-style="cyberpunk"] #sync button{border-radius:0;border-color:rgba(0,240,255,.42);background:rgba(2,12,18,.9);color:#b7faff}
-body[data-style="brainrot"] #info{padding:8px 10px;background:linear-gradient(110deg,rgba(18,0,28,.94),rgba(0,20,30,.55));border:2px solid #ffff00;border-left:6px solid #00ff66;box-shadow:4px 4px 0 rgba(255,0,229,.32)}
-body[data-style="brainrot"] #t{font:900 15px "Comic Sans MS",Impact,sans-serif;letter-spacing:.04em;color:#ffff00;text-shadow:2px 1px #ff1744,-1px -1px #00ffff}
+body[data-style="cyberpunk"] #bar i{background:linear-gradient(90deg,#00f0ff,#fcee09,#ff003c);box-shadow:0 0 9px #00f0ff}
+body[data-style="cyberpunk"] #sync{padding:5px 7px;border-left:2px solid #ff003c;background:rgba(2,8,13,.78);box-shadow:0 0 18px rgba(0,240,255,.1)}
+body[data-style="cyberpunk"] #style-bar{padding:5px 6px;border-left:2px solid #00f0ff;background:rgba(2,8,13,.78)}
+body[data-style="cyberpunk"] #style-bar button,body[data-style="cyberpunk"] #sync button{border:1px solid rgba(0,240,255,.35);background:rgba(4,15,20,.82);color:#b7faff}
+body[data-style="cyberpunk"] #style-bar button.active,body[data-style="cyberpunk"] #sync button:hover{border-color:#fcee09;color:#fcee09;background:rgba(38,35,3,.55);box-shadow:0 0 12px rgba(252,238,9,.26)}
+/* BRAINROT // terminally online status board, loud colors with readable lyrics */
+body[data-style="brainrot"] #theme-overlay{display:block}
+body[data-style="brainrot"] #brainrot-ui{display:block}
+#brainrot-ui{position:absolute;right:3.2%;top:3.3%;width:min(390px,42vw);padding:12px 14px 10px;border:2px solid #00ff66;border-right:8px solid #ff00e5;background:linear-gradient(125deg,rgba(16,0,28,.94),rgba(0,20,30,.87));box-shadow:6px 6px 0 rgba(255,0,229,.38),0 0 24px rgba(0,255,102,.28);color:#00ff66;text-shadow:1px 1px #ff1744;font-family:Impact,"Arial Black",sans-serif;transform:rotate(.6deg);animation:brainrot-glow 3.2s ease-in-out infinite alternate}
+.br-header{display:flex;justify-content:space-between;gap:10px;align-items:center;padding-bottom:7px;border-bottom:1px dashed rgba(0,255,102,.64);font-size:clamp(12px,1vw,17px);letter-spacing:.1em;color:#ffff00}
+.br-header b{color:#fff;text-align:right;font-size:.88em}
+.br-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px;font:700 10px/1.25 "Comic Sans MS",Impact,sans-serif;letter-spacing:.04em;color:#00ffff}
+.br-metrics div{min-width:0;padding:5px 4px;border:1px solid rgba(0,255,255,.35);background:rgba(0,0,0,.48);text-align:center;overflow-wrap:anywhere}
+.br-metrics span{display:block;margin-top:3px;color:#ffff00;font:700 12px/1.1 "Comic Sans MS",Impact,sans-serif}
+.br-ticker{margin-top:8px;overflow:hidden;border-top:1px solid rgba(255,0,229,.55);padding-top:6px;color:#ff8af4;font:700 10px/1.3 "Comic Sans MS",Papyrus,sans-serif;letter-spacing:.06em;white-space:nowrap}
+.br-ticker span{display:inline-block;min-width:100%;animation:brainrot-marquee 24s linear infinite}
+body[data-style="brainrot"] #info{padding:9px 12px 9px 9px;border:2px solid #ffff00;border-left:7px solid #00ff66;background:linear-gradient(110deg,rgba(18,0,28,.94),rgba(0,20,30,.68));box-shadow:5px 5px 0 rgba(255,0,229,.34),0 0 20px rgba(0,255,102,.22)}
+body[data-style="brainrot"] #t{font-family:"Comic Sans MS",Impact,sans-serif;letter-spacing:.04em;color:#ffff00;text-shadow:2px 1px #ff1744,-1px -1px #00ffff}
 body[data-style="brainrot"] #a{font:700 11px Papyrus,"Comic Sans MS",sans-serif;color:#00ffff;letter-spacing:.04em}
-body[data-style="brainrot"] #bar{height:3px;border-radius:0;background:rgba(0,255,255,.18)}
-body[data-style="brainrot"] #bar i{background:linear-gradient(90deg,#00ff66,#00ffff,#ff00e5,#ffff00);box-shadow:0 0 9px #00ffff}
-body[data-style="brainrot"] #style-bar{padding:4px;border:1px dashed #ff00e5;background:rgba(12,0,20,.9)}
-body[data-style="brainrot"] #style-bar button,body[data-style="brainrot"] #sync button{border-radius:0;border-color:rgba(0,255,255,.52);background:rgba(8,0,18,.92);color:#ffff00}
-body[data-style="brainrot"] #style-bar button.active,body[data-style="brainrot"] #sync button:hover{border-color:#00ff66;color:#00ff66;box-shadow:0 0 10px rgba(0,255,102,.48)}
-body.low-power #theme-overlay:before,body.low-power #synth-rec,body.low-power #cyber-mark i,body.low-power #brainrot-ui,body.low-power .br-ticker span{animation:none}
-#synth-ui{inset:0;color:#ffd2ee;text-shadow:0 0 9px rgba(255,42,133,.68);font-size:10px;letter-spacing:.16em}
-#synth-top{position:absolute;left:3.2%;right:3.2%;top:3.5%;display:flex;justify-content:space-between;align-items:center}
-#synth-brand{font:900 clamp(14px,1.4vw,24px) "Trebuchet MS",Impact,sans-serif;letter-spacing:.3em;color:#ff5ebc;text-shadow:0 0 14px #ff2a85}
-#synth-station{color:#80f8ff;text-align:right;font-size:9px;letter-spacing:.22em}
-#synth-sun{position:absolute;left:50%;bottom:14%;width:clamp(150px,24vw,440px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(13,2,33,.55) 9px 13px),linear-gradient(180deg,#ffe56b 0%,#ff4fa8 48%,#7028d8 100%);filter:drop-shadow(0 0 24px rgba(255,42,133,.52));opacity:.42}
-#synth-grid{position:absolute;left:-15%;right:-15%;bottom:-18%;height:42%;transform:perspective(240px) rotateX(53deg);transform-origin:center top;background:linear-gradient(rgba(0,240,255,.46) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.36) 1px,transparent 1px);background-size:100% 28px,44px 100%;mask-image:linear-gradient(transparent,black 24%);opacity:.34}
-#synth-osd{position:absolute;left:50%;top:9%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:7px 10px;border:1px solid rgba(255,94,188,.42);background:rgba(20,5,35,.7);white-space:nowrap;font-size:9px}
-#synth-rec{width:7px;height:7px;border-radius:50%;background:#ff356f;box-shadow:0 0 9px #ff356f;animation:rec-blink 1.2s steps(2,end) infinite}
-#synth-tape{width:clamp(60px,8vw,130px);height:3px;background:rgba(128,248,255,.2)}
-#synth-tape i{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#ff3caa,#00efff);box-shadow:0 0 8px #00efff}
-#synth-track{position:absolute;left:3.2%;bottom:7%;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ffb8df;font-size:9px}
-#synth-clock{position:absolute;right:3.2%;top:12%;color:#ffc857;font-size:9px;letter-spacing:.24em}
-#cyber-ui{left:3.2%;top:3.2%;width:min(320px,40vw);color:#bffaff;text-shadow:0 0 8px rgba(0,240,255,.42);font-size:9px;letter-spacing:.1em}
-#cyber-head{display:flex;justify-content:space-between;gap:8px;padding:0 0 7px 9px;border-left:3px solid #fcee09;border-bottom:1px solid rgba(0,240,255,.5);background:linear-gradient(90deg,rgba(5,12,18,.86),transparent);text-transform:uppercase}
-#cyber-head strong{color:#fcee09;font-size:10px;letter-spacing:.2em}
-#cyber-head span:last-child{color:#ff3154;font-size:8px}
-#cyber-log{margin-top:7px;padding:7px 9px;border-left:1px solid rgba(0,240,255,.35);background:linear-gradient(90deg,rgba(2,9,14,.7),transparent);color:rgba(166,244,247,.76);font:9px/1.7 Consolas,monospace;white-space:pre;letter-spacing:.04em}
-#cyber-foot{display:flex;justify-content:space-between;align-items:center;margin-top:5px;color:rgba(252,238,9,.8);font-size:8px;letter-spacing:.16em;text-transform:uppercase}
-#cyber-spectrum{display:flex;align-items:flex-end;gap:2px;width:54px;height:12px}
-#cyber-spectrum i{flex:1;height:100%;transform:scaleY(var(--lvl,.08));transform-origin:bottom;background:#00f0ff;box-shadow:0 0 5px #00f0ff}
-#cyber-mark{right:3.2%;top:3.5%;padding:7px 9px;border-right:2px solid #ff003c;background:rgba(25,5,12,.58);color:rgba(255,255,255,.65);font-size:8px;letter-spacing:.18em}
-#cyber-mark b{color:#ff3154}
-#cyber-mark i{display:inline-block;width:6px;height:6px;margin-right:6px;background:#ff003c;box-shadow:0 0 8px #ff003c;animation:rec-blink .8s steps(2,end) infinite}
-#brainrot-ui{top:3.5%;right:3.2%;width:min(350px,36vw);padding:10px 12px 9px;border:2px solid #00ff66;border-right:7px solid #ff00e5;background:linear-gradient(125deg,rgba(16,0,28,.94),rgba(0,20,30,.87));box-shadow:5px 5px 0 rgba(255,0,229,.34),0 0 20px rgba(0,255,102,.22);color:#00ff66;text-shadow:1px 1px #ff1744;font-family:Impact,"Arial Black",sans-serif;transform:rotate(.5deg);animation:brainrot-glow 3.4s ease-in-out infinite alternate}
-.br-header{display:flex;justify-content:space-between;gap:8px;align-items:center;padding-bottom:6px;border-bottom:1px dashed rgba(0,255,102,.58);font-size:clamp(11px,.9vw,15px);letter-spacing:.08em;color:#ffff00}
-.br-header b{color:#fff;text-align:right;font-size:.82em}
-.br-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px;font:700 9px/1.2 "Comic Sans MS",Impact,sans-serif;letter-spacing:.03em;color:#00ffff}
-.br-metrics div{min-width:0;padding:5px 3px;border:1px solid rgba(0,255,255,.3);background:rgba(0,0,0,.42);text-align:center;overflow-wrap:anywhere}
-.br-metrics span{display:block;margin-top:3px;color:#ffff00;font:700 11px/1.1 "Comic Sans MS",Impact,sans-serif}
-.br-ticker{margin-top:7px;overflow:hidden;border-top:1px solid rgba(255,0,229,.5);padding-top:5px;color:#ff8af4;font:700 9px/1.3 "Comic Sans MS",Papyrus,sans-serif;letter-spacing:.04em;white-space:nowrap}
-.br-ticker span{display:inline-block;min-width:100%;animation:brainrot-marquee 25s linear infinite}
-@keyframes brainrot-glow{to{box-shadow:5px 5px 0 rgba(255,0,229,.44),0 0 27px rgba(0,255,102,.36)}}
+body[data-style="brainrot"] #bar i{background:linear-gradient(90deg,#00ff66,#00ffff,#ff00e5,#ffff00);box-shadow:0 0 10px #00ffff}
+body[data-style="brainrot"] #style-bar{padding:5px 6px;border:2px dashed #ff00e5;background:rgba(12,0,20,.9)}
+body[data-style="brainrot"] #style-bar button,body[data-style="brainrot"] #sync button{border-radius:0;border-color:#00ffff;background:rgba(8,0,18,.92);color:#ffff00}
+body[data-style="brainrot"] #style-bar button.active,body[data-style="brainrot"] #sync button:hover{border-color:#00ff66;color:#00ff66;box-shadow:0 0 12px rgba(0,255,102,.55)}
+body.signal-break[data-style="brainrot"] #brainrot-ui{animation:brainrot-jolt .16s steps(2,end)}
+body.low-power #brainrot-ui,body.low-power .br-ticker span{animation:none}
+@keyframes brainrot-glow{to{box-shadow:6px 6px 0 rgba(255,0,229,.48),0 0 30px rgba(0,255,102,.42)}}
 @keyframes brainrot-marquee{to{transform:translateX(-100%)}}
-@media(max-width:700px){#brainrot-ui{right:3%;top:13%;width:min(350px,56vw);padding:7px}.br-header{font-size:10px}.br-metrics{font-size:8px}.br-metrics span{font-size:9px}.br-ticker{font-size:8px}}
+@keyframes brainrot-jolt{50%{transform:translateX(3px) rotate(-.5deg)}}
+@media(max-width:700px){#brainrot-ui{right:3%;top:13%;width:min(370px,58vw);padding:8px}.br-header{font-size:11px}.br-metrics{font-size:8px}.br-metrics span{font-size:10px}.br-ticker{font-size:8px}}
 @media(prefers-reduced-motion:reduce){#brainrot-ui,.br-ticker span{animation:none!important}}
 body.signal-break[data-style="cyberpunk"] #cyber-log{animation:signal-break .14s steps(2,end)}
-body.signal-break[data-style="brainrot"] #brainrot-ui{animation:brainrot-jolt .14s steps(2,end)}
-@keyframes vhs-roll{to{background-position:0 120px}}
-@keyframes crt-roll{to{background-position:0 90px,0 0}}
-@keyframes rec-blink{50%{opacity:.25}}
-@keyframes brainrot-jolt{50%{transform:translateX(3px) rotate(-.5deg)}}
+body.signal-break[data-style="cyberpunk"] #theme-overlay:before{background-color:rgba(255,0,60,.12)}
+body.signal-break[data-style="synthwave"] #synth-osd{animation:tape-wobble .2s steps(3,end)}
+body.low-power #theme-overlay:before,body.low-power #synth-osd .rec i,body.low-power #cyber-mark i{animation:none}
+
+@keyframes vhs-roll{0%{background-position:0 0}100%{background-position:0 120px}}
+@keyframes crt-drift{0%{background-position:0 0,0 0}100%{background-position:0 80px,0 0}}
+@keyframes rec-blink{50%{opacity:.28}}
 @keyframes signal-break{0%{transform:translateX(-3px);clip-path:inset(0 0 58% 0)}50%{transform:translateX(3px);clip-path:inset(35% 0 23% 0)}100%{transform:none;clip-path:inset(0)}}
-@media(max-width:700px){#cyber-ui{width:42vw}#cyber-log{font-size:8px}#synth-osd{top:14%;font-size:8px}}
+@keyframes tape-wobble{0%{transform:translateX(calc(-50% - 2px))}50%{transform:translateX(calc(-50% + 2px))}100%{transform:translateX(-50%)}}
+
 
 #dbg{position:fixed;inset:0;pointer-events:none;display:none;z-index:8}
 #dbg div{position:absolute;outline:2px dashed #00e5ff;outline-offset:-2px;color:#00e5ff;font:600 18px Consolas,monospace;padding:12px}
 #dbg .scene{outline-color:#ffd400;color:#ffd400;text-align:right}
 #clk{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);display:none;font:600 22px Consolas,monospace;color:#ffd400;background:rgba(0,0,0,.78);padding:14px 20px;border-radius:6px;white-space:pre;z-index:9}
 </style>
-<!-- GPU Rendering (PixiJS v8 WebGPU/WebGL2) & Hardware Tween Engine (GSAP 3) -->
 <script src="pixi.min.js"></script>
 <script src="gsap.min.js"></script>
 </head>
@@ -124,7 +158,7 @@ body.signal-break[data-style="brainrot"] #brainrot-ui{animation:brainrot-jolt .1
 <div id="gpu-wrap"></div>
 <div id="hud">
   <div id="info"><img id="art" alt=""><div><div id="t"></div><div id="a"></div><div id="bar"><i></i></div></div></div>
-  <div id="style-bar" role="group" aria-label="Visual style">
+  <div id="style-bar" role="group" aria-label="Visual Style">
     <button data-st="default" class="active">DEFAULT</button>
     <button data-st="synthwave">SYNTHWAVE</button>
     <button data-st="cyberpunk">CYBERPUNK</button>
@@ -142,22 +176,18 @@ body.signal-break[data-style="brainrot"] #brainrot-ui{animation:brainrot-jolt .1
   <img id="mm-tracking" alt="" aria-hidden="true">
 </div>
 <div id="theme-overlay" aria-hidden="true">
-  <div id="synth-ui">
-    <div id="synth-top"><strong id="synth-brand">KINETIC // AFTER HOURS</strong><span id="synth-station">STEREO  ·  FM 88.5<br>MIAMI / NIGHT DRIVE</span></div>
-    <div id="synth-osd"><i id="synth-rec"></i><span>REC / PLAY</span><span id="synth-clock">00:00</span><span id="synth-tape"><i></i></span></div>
-    <div id="synth-sun"></div><div id="synth-grid"></div>
-    <div id="synth-track">NO SIGNAL // INSERT CASSETTE</div>
+  <div id="synth-ui" class="theme-ui">
+    <div id="synth-topline"><span id="synth-brand">NIGHT DRIVE</span><span id="synth-rds">FM 88.8&nbsp; · &nbsp;STEREO</span></div>
+    <div id="synth-osd"><span class="rec"><i></i><span id="synth-play">PLAY</span></span><span>SP</span><span>HI-FI</span><span id="synth-counter">00:00 <span id="synth-tape"><i id="synth-tape-fill"></i></span></span></div>
+    <div id="synth-stamp">AUTO TRACKING&nbsp; · &nbsp;CH 03&nbsp; · &nbsp;NTSC</div>
   </div>
-  <div id="cyber-ui">
+  <div id="cyber-ui" class="theme-ui">
     <div id="cyber-head"><strong>KL // NIGHT CITY</strong><span>LIVE FEED</span></div>
-    <div id="cyber-log">&gt; FEED  // SEARCHING
-&gt; TRACK // IDLE · ---/---
-&gt; CLOCK // --:-- · --:--
-&gt; SYNC  // +0.00s</div>
-    <div id="cyber-foot"><span id="cyber-state">AUDIO LINK / STANDBY</span><span id="cyber-spectrum"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <pre id="cyber-log"></pre>
+    <div id="cyber-foot"><span id="cyber-state">NO SIGNAL</span><span id="cyber-spectrum" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
   </div>
-  <div id="cyber-mark"><i></i><b>UNLICENSED</b> / AUDIO NODE 07</div>
-  <div id="brainrot-ui" aria-live="off">
+  <div id="cyber-mark" class="theme-ui"><i></i><span><b>UNLICENSED</b> / AUDIO NODE 07</span></div>
+  <div id="brainrot-ui" class="theme-ui" aria-live="off">
     <div class="br-header"><span>💀 SKIBIDI STATUS</span><b id="br-status">RIZZ OVERFLOW</b></div>
     <div class="br-metrics"><div>SIGMA<span id="br-sigma">6,700</span></div><div>GYATT<span id="br-gyatt">LEVEL 67</span></div><div>FANUM TAX<span id="br-tax">ACTIVE 🍟</span></div></div>
     <div class="br-ticker"><span id="br-ticker">🚨 OHIO ALERT // BABY GRONK HAS SCORED // MEWING STREAK: 420H 🚨</span></div>
@@ -185,8 +215,55 @@ const S={
 };
 try{const b=parseFloat(localStorage.getItem('kl:snapBias'));if(isFinite(b))S.snapBias=b}catch(e){}
 const SY={key:'',on:[],prev:0,avg:.02,last:-1,auto:0,nudge:0,lastCalc:0,enabled:false,flashT:0};
-const BR={next:0};
 const AU={low:0,mid:0,high:0,tot:0,lowA:.3,highA:.3,totA:.3,totSlow:.3,flat:0,lastKick:0,lastHat:0,lastDrop:0,dist:0,vocal:0,ev:{kick:0,hat:0,drop:0},cnt:{kick:0,hat:0,drop:0}};
+const STYLE_UI={nextUpdate:0,nextBreak:performance.now()+2400,brainAt:0};
+
+/* ---------- Visual Style Profiles ---------- */
+const STYLES={
+  default:{
+    bgHex:0x08080b,
+    textHex:0xf4f1ea,
+    accent:'#ff4d6d',
+    palHex:[0xff4d6d,0x3b82f6,0x8b5cf6,0xff4d6d],
+    fonts:['f-cond','f-black','f-impact','f-serif','f-mono'],
+    transitions:['slam','drop','zoom','spin','fade','wipe','rise','pop','gravity','collide','flip','swing','stretch','squash','rubber','skew','fly','orbit','split','iris','cascade','wave'],
+    glow:false,
+    chromatic:false
+  },
+  synthwave:{
+    bgHex:0x0d0221,
+    textHex:0x00f0ff,
+    accent:'#ff2a85',
+    secondaryHex:0xffbe0b,
+    palHex:[0xff2a85,0x7b2cbf,0x00f0ff,0xffbe0b],
+    fonts:['f-synth','f-chrome','f-impact','f-cond'],
+    transitions:['horizon','vhs-tracking','laser-wipe','zoom','rise','wave','echo','orbit'],
+    glow:true,
+    chromatic:true
+  },
+  cyberpunk:{
+    bgHex:0x05070a,
+    textHex:0xfcee09,
+    accent:'#00f0ff',
+    secondaryHex:0xff003c,
+    palHex:[0xfcee09,0x00f0ff,0xff003c,0x14f195],
+    fonts:['f-cyber','f-mono','f-black','f-impact'],
+    transitions:['glitch-snap','fade','rise'],
+    glow:true,
+    chromatic:true
+  },
+  brainrot:{
+    bgHex:0x170020,
+    textHex:0xffff00,
+    accent:'#00ff66',
+    secondaryHex:0xff00e5,
+    palHex:[0x00ff66,0x00ffff,0xff00e5,0xffff00,0xff1744],
+    fonts:['f-brain','f-impact','f-black'],
+    transitions:['glitch-snap','pop','slam','spin','rubber','wave','rise'],
+    glow:true,
+    chromatic:true
+  }
+};
 
 let RNG=null;const RR=()=>RNG?RNG():Math.random();
 const FONT_W={calm:{'f-serif':3,'f-mono':2,'f-cond':2,'f-black':.6,'f-impact':.3},intense:{'f-impact':3,'f-black':2.5,'f-cond':2,'f-serif':.4,'f-mono':.5}};
@@ -202,37 +279,69 @@ const baseClock=()=>S.basePos+(S.playing?(performance.now()-S.baseT)/1000:0);
 const rawPos=()=>baseClock()+(S.kCur||0);
 const pos=()=>rawPos()+S.offset/1000+SY.nudge+(SY.enabled?SY.auto:0);
 
-function setVisualStyle(style){
-  const key=['default','synthwave','cyberpunk','brainrot'].includes(style)?style:'default';
-  S.visualStyle=key;
-  document.body.dataset.style=key;
-  const profile={
-    default:{accent:'#ff4d6d',text:0xf4f1ea,palette:[0xff4d6d,0x3b82f6,0x8b5cf6,0xff4d6d]},
-    synthwave:{accent:'#ff2a85',text:0xffd7f2,palette:[0xff2a85,0x7b2cbf,0x00f0ff,0xffbe0b]},
-    cyberpunk:{accent:'#00f0ff',text:0xfcee09,palette:[0xfcee09,0x00f0ff,0xff003c,0x14f195]},
-    brainrot:{accent:'#00ff66',text:0xffff00,palette:[0x00ff66,0x00ffff,0xff00e5,0xffff00,0xff1744]}
-  }[key];
-  S.textHex=profile.text;S.palHex=profile.palette;
-  setAccent(key==='default'&&S.autoAccent&&S.baseAccent?S.baseAccent:key==='default'&&!S.autoAccent?S.manualAccent:profile.accent);
-  document.querySelectorAll('#style-bar button').forEach(button=>button.classList.toggle('active',button.dataset.st===key));
+function updateStyleInterface(now){
   document.body.classList.toggle('low-power',S.low);
-  S.idx=-99;
-  redrawBackdrop();
+  const cyber=S.visualStyle==='cyberpunk',synth=S.visualStyle==='synthwave',brain=S.visualStyle==='brainrot';
+  if(brain&&now>=STYLE_UI.brainAt){
+    STYLE_UI.brainAt=now+760;
+    $('br-sigma').textContent=Math.floor(6700+RR()*93000).toLocaleString();
+    $('br-gyatt').textContent='LEVEL '+(Math.floor(7+RR()*94));
+    $('br-tax').textContent=RR()>.24?'ACTIVE 🍟':'COLLECTED 🍟';
+    $('br-status').textContent=pick(['RIZZ OVERFLOW','SKIBIDI DETECTED','OHIO ALERT','SIGMA MODE: ON','BABY GRONK INBOUND']);
+    $('br-ticker').textContent=pick([
+      '🚨 OHIO ALERT // BABY GRONK HAS SCORED // MEWING STREAK: 420H 🚨',
+      '💀 FANUM TAX AUDIT // RIZZ LEVELS UNSTABLE // SIGMA ONLINE 💀',
+      '⚠️ SKIBIDI SIGNAL DETECTED // CERTIFIED LOCKED IN // NO CAP ⚠️'
+    ]);
+  }
+  if(!cyber&&!synth&&!brain)return;
+  if(cyber){
+    const feed=S.src?String(S.src).toUpperCase():(S.title?'SEARCHING':'NO MEDIA');
+    const line=S.idx>=0?String(S.idx+1).padStart(3,'0'):'---';
+    const total=S.lines.length?String(S.lines.length).padStart(3,'0'):'---';
+    const offset=(S.offset/1000+SY.nudge+(SY.enabled?SY.auto:0)).toFixed(2);
+    $('cyber-log').textContent=[
+      `> FEED  // ${feed}`,
+      `> TRACK // ${S.playing?'PLAY':'IDLE'} · ${line}/${total}`,
+      `> CLOCK // ${fmtT(Math.max(0,pos())).slice(0,5)} · ${S.dur?fmtT(S.dur).slice(0,5):'--:--'}`,
+      `> SYNC  // ${offset.startsWith('-')?'':'+'}${offset}s`
+    ].join('\n');
+    $('cyber-state').textContent=S.playing?'AUDIO LINK / ACTIVE':'AUDIO LINK / STANDBY';
+    const bars=$('cyber-spectrum').children;
+    for(let i=0;i<bars.length;i++){
+      const level=AU.bands?.[i]??0;
+      bars[i].style.setProperty('--level',String(Math.max(.06,Math.min(1,level*2.2))));
+    }
+  }
+  if(synth){
+    const seconds=Math.max(0,pos());
+    $('synth-play').textContent=S.playing?'PLAY':'PAUSE';
+    $('synth-counter').firstChild.textContent=fmtT(seconds).slice(0,5)+' ';
+    $('synth-tape-fill').style.transform=`scaleX(${S.dur?Math.max(0,Math.min(1,seconds/S.dur)):0})`;
+  }
 }
 
-$('style-bar').addEventListener('click',event=>{
-  const button=event.target instanceof Element?event.target.closest('button[data-st]'):null;
-  if(button)setVisualStyle(button.dataset.st);
-});
+function pulseThemeSignal(now){
+  if(now<STYLE_UI.nextBreak||S.low)return;
+  const style=S.visualStyle;
+  if(style!=='cyberpunk'&&style!=='synthwave'&&style!=='brainrot')return;
+  STYLE_UI.nextBreak=now+(style==='cyberpunk'?rnd(2300,6500):style==='brainrot'?rnd(5200,10500):rnd(9000,18000));
+  document.body.classList.remove('signal-break');
+  void document.body.offsetWidth;
+  document.body.classList.add('signal-break');
+  setTimeout(()=>document.body.classList.remove('signal-break'),style==='brainrot'?160:style==='cyberpunk'?170:230);
+}
 
 /* ---------- GPU Engine (PixiJS v8 + GSAP) ---------- */
 const GPU={
   app:null,ready:false,
   bgContainer:null,bgSprite:null,bgSolid:null,blobSprites:[],
+  themeLayer:null,synthSun:null,synthGrid:null,synthCity:null,cyberHud:null,scanlines:null,
   dimGfx:null,lightSprite:null,tickerText:null,
   cameraContainer:null,worldContainer:null,stageContainer:null,
   blurFilter:null,activeGroup:null,parkedGroups:[],
-  lightX:960,lightY:540,lightTargetX:960,lightTargetY:540,lightAlpha:.22,lightScale:1
+  lightX:960,lightY:540,lightTargetX:960,lightTargetY:540,lightAlpha:.22,lightScale:1,
+  gridScroll:0,glitchTimer:0
 };
 
 function cssToHex(css){
@@ -257,6 +366,40 @@ function makeRadialTexture(size,r,g,b){
   grd.addColorStop(0.5,`rgba(${r},${g},${b},0.24)`);
   grd.addColorStop(0.82,`rgba(${r},${g},${b},0)`);
   ctx.fillStyle=grd;ctx.fillRect(0,0,size,size);
+  return PIXI.Texture.from(cv);
+}
+
+function makeSynthSunTexture(size){
+  const cv=document.createElement('canvas');cv.width=cv.height=size;
+  const ctx=cv.getContext('2d'),half=size/2,rad=size*0.44;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(half,half,rad,0,Math.PI*2);
+  ctx.clip();
+  const grd=ctx.createLinearGradient(0,half-rad,0,half+rad);
+  grd.addColorStop(0,'#fff01f');
+  grd.addColorStop(0.45,'#ff7b00');
+  grd.addColorStop(0.85,'#ff007f');
+  grd.addColorStop(1,'#8a00d4');
+  ctx.fillStyle=grd;
+  ctx.fillRect(0,0,size,size);
+  // Horizontal outrun cutout bands on lower half
+  ctx.globalCompositeOperation='destination-out';
+  for(let i=0;i<7;i++){
+    const t=i/6;
+    const y=half+rad*(0.08+t*0.86);
+    const h=Math.max(2,size*(0.006+t*0.026));
+    ctx.fillRect(0,y,size,h);
+  }
+  ctx.restore();
+  return PIXI.Texture.from(cv);
+}
+
+function makeScanlineTexture(){
+  const cv=document.createElement('canvas');cv.width=4;cv.height=4;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='rgba(0,0,0,0.28)';
+  ctx.fillRect(0,0,4,2);
   return PIXI.Texture.from(cv);
 }
 
@@ -287,7 +430,6 @@ async function initGpu(){
   }
   GPU.bgContainer.addChild(GPU.bgSprite);
 
-  // Flowing animated color blobs (GPU sprites with additive blend)
   for(let i=0;i<4;i++){
     const sp=new PIXI.Sprite(makeRadialTexture(256,255,77,109));
     sp.anchor.set(0.5);sp.alpha=0;sp.blendMode='add';
@@ -296,6 +438,22 @@ async function initGpu(){
   }
 
   GPU.dimGfx=new PIXI.Graphics();
+
+  // Dedicated procedural theme layer (Synthwave Sun/Grid & Cyberpunk HUD/Scanlines)
+  GPU.themeLayer=new PIXI.Container();
+  GPU.synthSun=new PIXI.Sprite(makeSynthSunTexture(512));
+  GPU.synthSun.anchor.set(0.5);
+  GPU.synthSun.visible=false;
+  GPU.synthGrid=new PIXI.Graphics();
+  GPU.synthGrid.visible=false;
+  GPU.synthCity=new PIXI.Graphics();
+  GPU.synthCity.visible=false;
+  GPU.cyberHud=new PIXI.Graphics();
+  GPU.cyberHud.visible=false;
+  GPU.scanlines=new PIXI.TilingSprite({texture:makeScanlineTexture(),width:1920,height:1080});
+  GPU.scanlines.visible=false;
+  GPU.themeLayer.addChild(GPU.synthSun,GPU.synthGrid,GPU.synthCity,GPU.cyberHud,GPU.scanlines);
+
   GPU.lightSprite=new PIXI.Sprite(makeRadialTexture(512,255,77,109));
   GPU.lightSprite.anchor.set(0.5);
   GPU.lightSprite.blendMode='add';
@@ -322,26 +480,94 @@ async function initGpu(){
 
   app.stage.addChild(GPU.bgContainer);
   app.stage.addChild(GPU.dimGfx);
+  app.stage.addChild(GPU.themeLayer);
   app.stage.addChild(GPU.lightSprite);
   app.stage.addChild(GPU.tickerText);
   app.stage.addChild(GPU.cameraContainer);
 
   GPU.ready=true;
-  updateLightTexture(S.accentHex);
   redrawBackdrop();
   startBlobMotion();
   app.ticker.add(onGpuTick);
 }
 
+function drawSynthwaveGrid(cw,ch,scroll){
+  const g=GPU.synthGrid;
+  g.clear();
+  const hy=ch*0.58;
+  // Horizon glow band
+  g.rect(0,hy-3,cw,6).fill({color:0xff2a85,alpha:0.75});
+  g.rect(0,hy,cw,ch-hy).fill({color:0x090118,alpha:0.78});
+
+  // Perspective vertical laser rays
+  const cols=18;
+  for(let i=-cols;i<=cols;i++){
+    const topX=cw*0.5+i*(cw*0.032);
+    const botX=cw*0.5+i*(cw*0.16);
+    g.moveTo(topX,hy).lineTo(botX,ch).stroke({color:0x00f0ff,width:1.5,alpha:0.42});
+  }
+  // Exponentially spaced horizontal scan lines scrolling toward viewer
+  const rows=14;
+  for(let r=0;r<rows;r++){
+    const phase=((r+scroll)%rows)/rows;
+    const y=hy+Math.pow(phase,2.15)*(ch-hy);
+    const alpha=0.12+phase*0.55;
+    g.moveTo(0,y).lineTo(cw,y).stroke({color:0xff2a85,width:1+phase*1.5,alpha});
+  }
+}
+
+function drawSynthwaveCity(cw,ch){
+  const g=GPU.synthCity;
+  g.clear();
+  const hy=ch*0.58;
+  // A distant, blocky night-city silhouette gives the sunset a 90s arcade horizon.
+  const skyline=[
+    [.00,.13,.10],[.09,.08,.17],[.16,.12,.12],[.28,.09,.23],[.37,.07,.15],
+    [.46,.12,.20],[.60,.08,.13],[.69,.13,.24],[.83,.08,.16],[.91,.11,.21]
+  ];
+  skyline.forEach(([x,w,h],i)=>{
+    const bx=x*cw,bw=w*cw,top=hy-h*ch;
+    g.rect(bx,top,bw,hy-top).fill({color:i%3===0?0x130c2c:0x090a1c,alpha:.94});
+    g.moveTo(bx,top).lineTo(bx+bw,top).stroke({color:i%2?0x00f0ff:0xff2a85,width:1,alpha:.34});
+    const winW=Math.max(2,bw*.055),winH=Math.max(2,ch*.005);
+    for(let row=0;row<4;row++)for(let col=0;col<3;col++){
+      const wx=bx+bw*(.18+col*.24),wy=top+ch*(.022+row*.024);
+      if(wy<hy-ch*.01)g.rect(wx,wy,winW,winH).fill({color:(row+col+i)%3===0?0xffbe0b:0x00f0ff,alpha:.28});
+    }
+  });
+}
+
+function drawCyberpunkHud(cw,ch){
+  const g=GPU.cyberHud;
+  g.clear();
+  const m=24,len=48;
+  // Yellow/Cyan tactical corner brackets
+  g.moveTo(m,m+len).lineTo(m,m).lineTo(m+len,m).stroke({color:0xfcee09,width:3,alpha:0.85});
+  g.moveTo(cw-m-len,m).lineTo(cw-m,m).lineTo(cw-m,m+len).stroke({color:0xfcee09,width:3,alpha:0.85});
+  g.moveTo(m,ch-m-len).lineTo(m,ch-m).lineTo(m+len,ch-m).stroke({color:0x00f0ff,width:3,alpha:0.85});
+  g.moveTo(cw-m-len,ch-m).lineTo(cw-m,ch-m).lineTo(cw-m,ch-m-len).stroke({color:0x00f0ff,width:3,alpha:0.85});
+
+  // Subtle circuit ticks & side telemetry rules
+  for(let y=ch*0.2;y<=ch*0.8;y+=36){
+    const w=(Math.round(y)%72===0)?14:6;
+    g.moveTo(m,y).lineTo(m+w,y).stroke({color:0xfcee09,width:1.5,alpha:0.35});
+    g.moveTo(cw-m,y).lineTo(cw-m-w,y).stroke({color:0x00f0ff,width:1.5,alpha:0.35});
+  }
+  // Top warning hazard bar accent
+  g.rect(cw*0.35,10,cw*0.3,3).fill({color:0xff003c,alpha:0.75});
+}
+
 function redrawBackdrop(){
   if(!GPU.ready)return;
   const cw=GPU.app.screen.width,ch=GPU.app.screen.height;
+  const st=STYLES[S.visualStyle]||STYLES.default;
   GPU.bgSolid.clear();
-  const bgCol=S.bgMode==='color'&&S.customBgHex!=null?S.customBgHex:(S.visualStyle==='brainrot'?0x170020:0x08080b);
+  const bgCol=S.bgMode==='color'&&S.customBgHex!=null?S.customBgHex:st.bgHex;
   GPU.bgSolid.rect(0,0,cw,ch).fill(bgCol);
 
+  const dimAlpha=S.visualStyle==='default'?(S.bgMode==='solid'||S.bgMode==='color'?0:S.dim):Math.max(0.68,S.dim);
   GPU.dimGfx.clear();
-  GPU.dimGfx.rect(0,0,cw,ch).fill({color:0x000000,alpha:S.bgMode==='solid'||S.bgMode==='color'?0:S.dim});
+  GPU.dimGfx.rect(0,0,cw,ch).fill({color:0x000000,alpha:dimAlpha});
 
   if(GPU.bgSprite.texture&&GPU.bgSprite.texture!==PIXI.Texture.EMPTY){
     const tw=GPU.bgSprite.texture.width||1,th=GPU.bgSprite.texture.height||1;
@@ -350,8 +576,33 @@ function redrawBackdrop(){
     GPU.bgSprite.scale.set(sc);
   }
 
+  // Update theme visuals
+  GPU.synthSun.visible=S.visualStyle==='synthwave';
+  GPU.synthGrid.visible=S.visualStyle==='synthwave';
+  GPU.synthCity.visible=S.visualStyle==='synthwave';
+  GPU.cyberHud.visible=S.visualStyle==='cyberpunk';
+  GPU.scanlines.visible=S.visualStyle!=='default';
+
+  if(S.visualStyle==='synthwave'){
+    const sunSz=Math.min(cw,ch)*0.48;
+    GPU.synthSun.width=GPU.synthSun.height=sunSz;
+    GPU.synthSun.position.set(cw*0.5,ch*0.44);
+    drawSynthwaveGrid(cw,ch,GPU.gridScroll);
+    drawSynthwaveCity(cw,ch);
+  }
+  if(S.visualStyle==='cyberpunk'){
+    drawCyberpunkHud(cw,ch);
+  }
+  if(GPU.scanlines.visible){
+    GPU.scanlines.width=cw;
+    GPU.scanlines.height=ch;
+    GPU.scanlines.alpha=S.visualStyle==='cyberpunk'?0.55:S.visualStyle==='brainrot'?0.24:0.35;
+  }
+
   const sc=S.scene||{x:0,y:0,w:cw,h:ch};
   GPU.tickerText.style.fontSize=Math.round(sc.h*0.23);
+  GPU.tickerText.style.stroke={color:st.textHex,width:2,alpha:S.visualStyle==='default'?0.07:0.14};
+  GPU.tickerText.visible=S.visualStyle!=='cyberpunk'&&S.visualStyle!=='brainrot';
   fitTickerText();
   GPU.tickerText.y=sc.y+sc.h*0.96;
   const lsz=Math.max(sc.h*1.65,800);
@@ -384,7 +635,8 @@ function updateLightTexture(hex){
   GPU.lightSprite.texture=makeRadialTexture(512,r,g,b);
   if(oldTex&&oldTex!==PIXI.Texture.EMPTY)oldTex.destroy(true);
 
-  const pal=S.palHex&&S.palHex.length?S.palHex:[hex,0x3b82f6,0x8b5cf6,hex];
+  const st=STYLES[S.visualStyle]||STYLES.default;
+  const pal=S.visualStyle!=='default'?st.palHex:(S.palHex&&S.palHex.length?S.palHex:[hex,0x3b82f6,0x8b5cf6,hex]);
   GPU.blobSprites.forEach((sp,i)=>{
     const c=pal[i%pal.length];
     const ot=sp.texture;
@@ -403,6 +655,30 @@ function setAccent(css){
   }
 }
 
+function setVisualStyle(styleName){
+  const key=STYLES[styleName]?styleName:'default';
+  S.visualStyle=key;
+  document.body.dataset.style=key;
+  const st=STYLES[key];
+  S.textHex=st.textHex;
+
+  document.querySelectorAll('#style-bar button').forEach(btn=>{
+    btn.classList.toggle('active',btn.dataset.st===key);
+  });
+
+  if(key==='default'){
+    if(S.autoAccent&&S.baseAccent)setAccent(S.baseAccent);
+    else setAccent(S.manualAccent);
+  }else{
+    setAccent(st.accent);
+  }
+  updateStyleInterface(performance.now());
+  updateLightTexture(S.accentHex);
+  redrawBackdrop();
+  S.idx=-99; // Force re-render of active lyric line in new style
+  reportHudBounds();
+}
+
 /* ---------- Font & Text Measurement ---------- */
 const FONT_SPECS={
   'f-cond':{family:'Bahnschrift, "Segoe UI", sans-serif',weight:'700',style:'normal',upper:true,letterSpacing:0},
@@ -410,8 +686,9 @@ const FONT_SPECS={
   'f-impact':{family:'Impact, Haettenschweiler, sans-serif',weight:'400',style:'normal',upper:true,letterSpacing:1},
   'f-serif':{family:'Georgia, "Times New Roman", serif',weight:'400',style:'italic',upper:false,letterSpacing:-1},
   'f-mono':{family:'Consolas, "Cascadia Mono", monospace',weight:'400',style:'normal',upper:true,letterSpacing:14},
-  'f-synth':{family:'"Trebuchet MS", Impact, sans-serif',weight:'900',style:'normal',upper:true,letterSpacing:7},
-  'f-cyber':{family:'Consolas, "Cascadia Mono", monospace',weight:'700',style:'normal',upper:true,letterSpacing:9},
+  'f-synth':{family:'"Trebuchet MS", "Segoe UI Black", Impact, sans-serif',weight:'900',style:'italic',upper:true,letterSpacing:6},
+  'f-chrome':{family:'"Arial Black", Impact, sans-serif',weight:'900',style:'normal',upper:true,letterSpacing:3},
+  'f-cyber':{family:'Bahnschrift, Consolas, "Arial Black", sans-serif',weight:'800',style:'normal',upper:true,letterSpacing:5},
   'f-brain':{family:'"Comic Sans MS", Impact, "Arial Black", sans-serif',weight:'900',style:'normal',upper:true,letterSpacing:2}
 };
 
@@ -846,14 +1123,56 @@ function fit(units,words){
   return units;
 }
 
+function composeCyberpunk(words,scr){
+  const font='f-cyber',maxWidth=scr.w*.68,maxHeight=scr.h*.72;
+  let fs=Math.max(18,scr.h*.2),rows=[];
+  const pack=()=>{
+    const packed=[];let ids=[],width=0;
+    const space=measure(' ',font).w*fs/100;
+    words.forEach((word,i)=>{
+      const wordWidth=measure(word,font).w*fs/100;
+      const nextWidth=width+(ids.length?space:0)+wordWidth;
+      if(ids.length&&nextWidth>maxWidth){packed.push({ids,width});ids=[];width=0}
+      width+=(ids.length?space:0)+wordWidth;
+      ids.push(i);
+    });
+    if(ids.length)packed.push({ids,width});
+    return packed;
+  };
+  for(let i=0;i<48;i++){
+    rows=pack();
+    const tallest=fs*1.8*rows.length;
+    if(rows.every(row=>row.width<=maxWidth)&&tallest<=maxHeight)break;
+    fs=Math.max(18,fs*.9);
+  }
+  const rowStep=fs*1.8,totalHeight=rowStep*rows.length,top=(scr.h-totalHeight)/2+rowStep/2;
+  const focus=Math.floor((rows.length-1)/2);
+  const units=rows.map((row,i)=>({
+    ids:row.ids,font,fs,x:scr.w/2,y:top+i*rowStep,r:0,
+    mods:i===focus?'acc':'',op:i===focus?1:.88
+  }));
+  return units;
+}
+
 function compose(words){
-  const scr=S.region||S.scene;
+  const scr=S.visualStyle==='cyberpunk'?S.scene:(S.region||S.scene);
+  if(S.visualStyle==='cyberpunk'){
+    S.lastComp='cyber-flow';
+    return{scr,units:composeCyberpunk(words,scr)};
+  }
   const w0=W,h0=H;W=scr.w;H=scr.h;
   try{
     const ctx=S.lineCtx||{};
     S.lastComp=layoutFor(words,ctx);S.prevLay=S.lastComp;
     RNG=seeded(hashStr(words.join(' ').toLowerCase()+'|'+S.lastComp+'|'+(ctx.rep||0)));
     let us=COMPS[S.lastComp](words);
+
+    // Style-specific font override so Synthwave & Cyberpunk use distinct typography
+    const st=STYLES[S.visualStyle];
+    if(st&&S.visualStyle!=='default'){
+      us.forEach(u=>{if(!u.deco)u.font=pick(st.fonts)});
+    }
+
     if(ctx.chorus){let big=null;for(const u of us)if(!u.deco&&(!big||u.fs>big.fs))big=u;if(big)big.mods=(big.mods||'').replace('outline','').trim()+' acc'}
     if(ctx.adlibOnly)for(const u of us){u.fs*=.6;u.mods='';u.font='f-serif'}
     us=declutter(us,words);
@@ -870,6 +1189,11 @@ const THEME_SETS={
 };
 function pickTheme(){
   if(S.low)return pick(['fade','rise','wipe']);
+  if(S.visualStyle!=='default'){
+    const pool=STYLES[S.visualStyle].transitions;
+    const o=pool.filter(t=>t!==S.lastTheme);
+    return S.lastTheme=pick(o.length?o:pool);
+  }
   if(THEME_SETS.mixed.includes(S.theme))return S.theme;
   if(S.lineCtx&&S.lineCtx.chorus&&S.lineCtx.text){
     const scn0=sceneOf();const set=(scn0&&S.theme==='mixed'?scn0.themes:(THEME_SETS[S.theme]||THEME_SETS.mixed));
@@ -884,14 +1208,13 @@ function pickTheme(){
 }
 
 function createGpuTextNode(rawText,fontKey,fs,mods,targetAlpha){
-  if(S.visualStyle==='synthwave')fontKey='f-synth';
-  else if(S.visualStyle==='cyberpunk')fontKey='f-cyber';
-  else if(S.visualStyle==='brainrot')fontKey='f-brain';
   const spec=FONT_SPECS[fontKey]||FONT_SPECS['f-cond'];
   const text=spec.upper?rawText.toUpperCase():rawText;
   const isAcc=(mods||'').includes('acc');
   const isOut=(mods||'').includes('outline')||(mods||'').includes('ghost');
+  const st=STYLES[S.visualStyle]||STYLES.default;
   const colHex=isAcc?S.accentHex:S.textHex;
+  const glowHex=isAcc?(st.secondaryHex||S.accentHex):S.accentHex;
 
   const style=new PIXI.TextStyle({
     fontFamily:spec.family,
@@ -899,9 +1222,16 @@ function createGpuTextNode(rawText,fontKey,fs,mods,targetAlpha){
     fontStyle:spec.style,
     fontSize:Math.max(10,Math.round(fs)),
     fill:isOut?{color:0x000000,alpha:0}:colHex,
-    stroke:isOut?{color:colHex,width:Math.max(2,Math.round(fs*0.022))}:undefined,
+    stroke:isOut?{color:colHex,width:Math.max(2,Math.round(fs*0.024))}:(S.visualStyle!=='default'?{color:0x05020d,width:Math.max(2,Math.round(fs*0.03))}:undefined),
+    dropShadow:st.glow?{
+      color:glowHex,
+      alpha:0.85,
+      blur:Math.max(8,Math.round(fs*0.18)),
+      distance:0,
+      angle:0
+    }:undefined,
     letterSpacing:spec.letterSpacing?Math.round(spec.letterSpacing*(fs/100)):0,
-    padding:Math.round(fs*0.25)
+    padding:Math.round(fs*0.32)
   });
 
   const node=new PIXI.Text({text,style});
@@ -924,6 +1254,7 @@ function buildGpuLine(words,times,lineT,lineDur,customUnits){
 
   const units=[],wordNodes=[];
   const prevUnits=S.carryFrom||[];
+  const st=STYLES[S.visualStyle]||STYLES.default;
 
   part.units.forEach((u,idx)=>{
     const unitContainer=new PIXI.Container();
@@ -940,7 +1271,6 @@ function buildGpuLine(words,times,lineT,lineDur,customUnits){
       const tn=createGpuTextNode(u.text,u.font,u.fs,u.mods,targetOp);
       unitContainer.addChild(tn);
     }else{
-      // Lay out individual word sprites horizontally inside unitContainer so each word highlights & animates independently on GPU
       const pieces=u.ids.map(id=>{
         const m=measure(words[id],u.font);
         return{id,w:m.w*u.fs/100};
@@ -950,22 +1280,37 @@ function buildGpuLine(words,times,lineT,lineDur,customUnits){
       let curX=-totalW/2;
 
       pieces.forEach((p,pi)=>{
-        const tn=createGpuTextNode(words[p.id],u.font,u.fs,u.mods,0.22);
         const wordWrap=new PIXI.Container();
         wordWrap.position.set(curX+p.w/2,0);
+
+        // Cyberpunk / Synthwave chromatic aberration ghost layers
+        let ghostA=null,ghostB=null;
+        if(st.chromatic){
+          const ghostOpacity=S.visualStyle==='cyberpunk'?.08:.11;
+          ghostA=createGpuTextNode(words[p.id],u.font,u.fs,'outline',ghostOpacity);
+          ghostA.tint=0xff003c;
+          ghostA.blendMode='add';
+          ghostA.position.set(-3,-1);
+          ghostB=createGpuTextNode(words[p.id],u.font,u.fs,'outline',ghostOpacity);
+          ghostB.tint=0x00f0ff;
+          ghostB.blendMode='add';
+          ghostB.position.set(3,1);
+          wordWrap.addChild(ghostA,ghostB);
+        }
+
+        const tn=createGpuTextNode(words[p.id],u.font,u.fs,u.mods,0.22);
         wordWrap.addChild(tn);
         unitContainer.addChild(wordWrap);
         curX+=p.w+spaceW;
         wordNodes.push({
-          wrap:wordWrap,textNode:tn,t:times[p.id],w:words[p.id],i:p.id,
+          wrap:wordWrap,textNode:tn,ghostA,ghostB,t:times[p.id],w:words[p.id],i:p.id,
           next:times[p.id+1]??null,fired:false,isAcc:(u.mods||'').includes('acc'),
           worldX:sc.x+u.x+(curX-p.w/2-spaceW),worldY:sc.y+u.y
         });
       });
     }
 
-    // Shared-word carry-over: glide from previous line's world coordinates
-    const carried=S.carry&&key&&prevUnits.find(o=>o.key===key&&o.entered&&!o.used);
+    const carried=S.carry&&S.visualStyle!=='cyberpunk'&&key&&prevUnits.find(o=>o.key===key&&o.entered&&!o.used);
     const rec={
       container:unitContainer,t:unitT,targetX:u.x,targetY:u.y,targetAngle:u.r||0,
       targetScaleX:1,targetScaleY:(u.mods||'').includes('mirror')?-1:1,targetOp,
@@ -978,12 +1323,10 @@ function buildGpuLine(words,times,lineT,lineDur,customUnits){
       rec.t=lineT;
     }
 
-    // Start hidden until its timestamp arrives
     unitContainer.alpha=0;
     units.push(rec);
   });
 
-  // Camera follow mode: smoothly pan/zoom camera container toward active line
   if(S.camMode!=='off'&&!S.low&&lineDur>1.2){
     const h=hashStr(words.join(' ')+'|cam');
     const dir=(h&1)?1:-1;
@@ -1024,6 +1367,24 @@ function animateUnitEnter(rec){
   let sx=rec.targetX,sy=rec.targetY,sa=rec.targetAngle,ssx=rec.targetScaleX,ssy=rec.targetScaleY,ease='power3.out';
 
   switch(th){
+    case'horizon':sy=sc.h*0.58;ssx=0.18;ssy=0.08*rec.targetScaleY;ease='expo.out';break;
+    case'vhs-tracking':sx=rec.targetX+(rec.idx%2?140:-140);ssx=1.45;ssy=0.85*rec.targetScaleY;ease='steps(5)';break;
+    case'laser-wipe':sx=rec.targetX-sc.w*0.4;ssx=2.2;ssy=0.12*rec.targetScaleY;ease='power4.out';break;
+    case'glitch-snap':
+      {
+      const cyber=S.visualStyle==='cyberpunk',spread=cyber?14:48,jitter=cyber?7:22;
+      sx=rec.targetX+(rec.idx%2?spread:-spread);sy=rec.targetY+rnd(-jitter,jitter);
+      ssx=cyber?1.06:1.25;ssy=(cyber?.94:.8)*rec.targetScaleY;
+      c.position.set(sx,sy);c.angle=sa;c.scale.set(ssx,ssy);c.alpha=rec.targetOp;
+      const hop=cyber?7:24,nudge=cyber?3:10,beat=cyber?.035:.05;
+      gsap.timeline()
+        .to(c,{x:rec.targetX-hop,y:rec.targetY+nudge,duration:beat})
+        .to(c,{x:rec.targetX+hop*.65,y:rec.targetY-nudge*.6,duration:beat})
+        .to(c,{x:rec.targetX,y:rec.targetY,duration:cyber?.05:.06,ease:'power2.out'});
+      gsap.to(c.scale,{x:rec.targetScaleX,y:rec.targetScaleY,duration:cyber?.12:.16,ease:'steps(3)'});
+      return;
+      }
+    case'rgb-split':sx=rec.targetX+(rec.idx%2?-70:70);ssx=0.7;ssy=1.3*rec.targetScaleY;ease='expo.out';break;
     case'slam':sx=rec.targetX+(rec.idx%2?1:-1)*sc.w*.55;ease='expo.out';break;
     case'drop':sy=-sc.h*.25;sa=rec.targetAngle+rnd(-10,10);ease='back.out(1.4)';break;
     case'zoom':ssx=2.6;ssy=2.6*rec.targetScaleY;ease='power3.out';break;
@@ -1057,13 +1418,16 @@ function retireGpuLine(c){
   const gc=c.container;
   if(typeof gsap==='undefined'){gc.destroy({children:true});return}
 
-  const th=c.th,sc=c.scr,dur=0.45*Math.min(1,c.fast);
+  const th=c.th,sc=c.scr,isCyber=S.visualStyle==='cyberpunk',dur=isCyber?0.12:0.45*Math.min(1,c.fast);
   let dx=0,dy=0,dScale=1,dAngle=0;
-  if(th==='slam')dx=(Math.random()<.5?-1:1)*sc.w*.35;
-  else if(th==='drop'||th==='gravity')dy=sc.h*.45;
-  else if(th==='rise')dy=-sc.h*.22;
-  else if(th==='zoom')dScale=1.6;
-  else if(th==='pop'||th==='spin'){dScale=0.4;dAngle=25;}
+  if(!isCyber){
+    if(th==='slam'||th==='vhs-tracking')dx=(Math.random()<.5?-1:1)*sc.w*.35;
+    else if(th==='drop'||th==='gravity')dy=sc.h*.45;
+    else if(th==='rise'||th==='horizon')dy=-sc.h*.22;
+    else if(th==='zoom')dScale=1.6;
+    else if(th==='pop'||th==='spin'){dScale=0.4;dAngle=25;}
+    else if(th==='glitch-snap'||th==='rgb-split'){dx=(Math.random()<.5?-1:1)*90;dScale=1.15;}
+  }
 
   gsap.to(gc,{
     x:gc.x+dx,
@@ -1071,7 +1435,7 @@ function retireGpuLine(c){
     angle:gc.angle+dAngle,
     alpha:0,
     duration:dur,
-    ease:'power2.in',
+    ease:th==='glitch-snap'?'steps(4)':'power2.in',
     onComplete:()=>{try{gc.destroy({children:true})}catch(e){}}
   });
   if(dScale!==1){
@@ -1097,11 +1461,18 @@ function triggerWordFx(wn){
   const wrap=wn.wrap,tn=wn.textNode;
   if(typeof gsap!=='undefined'){
     gsap.to(tn,{alpha:1,duration:0.16,ease:'power2.out'});
+    if(wn.ghostA&&wn.ghostB){
+      const peak=S.visualStyle==='cyberpunk'?.42:.34;
+      const tail=S.visualStyle==='cyberpunk'?.09:.12;
+      const spread=S.visualStyle==='cyberpunk'?8:6;
+      const settle=S.visualStyle==='cyberpunk'?2:3;
+      gsap.fromTo(wn.ghostA,{x:-spread,alpha:peak},{x:-settle,alpha:tail,duration:0.28,ease:'steps(3)'});
+      gsap.fromTo(wn.ghostB,{x:spread,alpha:peak},{x:settle,alpha:tail,duration:0.28,ease:'steps(3)'});
+    }
   }else{
     tn.alpha=1;
   }
 
-  // Aim ambient spotlight toward active word
   GPU.lightTargetX=wn.worldX;
   GPU.lightTargetY=wn.worldY;
 
@@ -1121,6 +1492,10 @@ function triggerWordFx(wn){
     case'fade':gsap.to(tn,{alpha:.35,duration:Math.max(0.8,hold)});return;
     case'stretch':gsap.fromTo(wrap.scale,{x:1.65,y:1},{x:1,y:1,duration:0.65,ease:'power3.out'});return;
     case'pulse':gsap.to(wrap.scale,{x:1.18,y:1.18,duration:0.18,yoyo:true,repeat:3});return;
+  }
+
+  if(S.visualStyle==='cyberpunk'){
+    gsap.fromTo(wrap,{x:rnd(-8,8)},{x:0,duration:0.14,ease:'steps(2)'});
   }
 
   if(hold>.75){
@@ -1248,17 +1623,18 @@ function showClock(){
   const d=new Date();let h=d.getHours(),suf='';
   if(!S.clock24){suf=h<12?' AM':' PM';h=h%12||12}
   const time=(S.clock24?String(h).padStart(2,'0'):String(h))+':'+String(d.getMinutes()).padStart(2,'0')+suf;
-  const key=time+d.getDate();
+  const key=time+d.getDate()+S.visualStyle;
   if(key===S.clockKey&&S.cur)return;
   S.clockKey=key;
   retireGpuLine(S.cur);
   const words=[time,DAYS[d.getDay()],`${d.getDate()} ${MONTHS[d.getMonth()]}`];
   const sc=S.scene;
-  const m=measure(words[0],'f-cond'),fs=Math.min(100*sc.w*.58/m.w,100*sc.h*.52/m.h),th=m.h*fs/100;
+  const mainF=S.visualStyle==='synthwave'?'f-synth':S.visualStyle==='cyberpunk'?'f-cyber':S.visualStyle==='brainrot'?'f-brain':'f-cond';
+  const m=measure(words[0],mainF),fs=Math.min(100*sc.w*.58/m.w,100*sc.h*.52/m.h),th=m.h*fs/100;
   const dfs=Math.min(sc.h*.1,100*sc.w*.4/measure(words[1],'f-serif').w);
   const mfs=Math.min(sc.h*.04,100*sc.w*.5/measure(words[2],'f-mono').w);
   const units=[
-    {ids:[0],font:'f-cond',fs,x:sc.w/2,y:sc.h*.51,r:0,mods:'',op:.95},
+    {ids:[0],font:mainF,fs,x:sc.w/2,y:sc.h*.51,r:0,mods:'',op:.95},
     {ids:[1],font:'f-serif',fs:dfs,x:sc.w/2,y:sc.h*.51-th/2-dfs*.55,r:0,mods:'acc',op:1},
     {ids:[2],font:'f-mono',fs:mfs,x:sc.w/2,y:sc.h*.51+th/2+mfs*1.3,r:0,mods:'',op:.75}
   ];
@@ -1286,42 +1662,6 @@ async function provLrclib(){
   await Promise.allSettled(jobs);return out;
 }
 const fmtT=t=>{const m=Math.floor(t/60),s=(t-m*60).toFixed(2).padStart(5,'0');return`${String(m).padStart(2,'0')}:${s}`};
-function updateThemeHud(){
-  document.body.classList.toggle('low-power',S.low);
-  if(S.visualStyle==='synthwave'){
-    const elapsed=Math.max(0,pos()),duration=Math.max(0,S.dur||0);
-    $('synth-track').textContent=S.title?`${S.title.toUpperCase()}  //  ${S.artist.toUpperCase()}`:'NO SIGNAL // INSERT CASSETTE';
-    $('synth-clock').textContent=`${fmtT(elapsed).slice(0,5)} / ${duration?fmtT(duration).slice(0,5):'--:--'}`;
-    $('synth-tape').firstElementChild.style.transform=`scaleX(${duration?Math.max(0,Math.min(1,elapsed/duration)):0})`;
-  }else if(S.visualStyle==='cyberpunk'){
-    const line=S.idx>=0?String(S.idx+1).padStart(3,'0'):'---';
-    const total=S.lines.length?String(S.lines.length).padStart(3,'0'):'---';
-    const offset=(S.offset/1000+SY.nudge+(SY.enabled?SY.auto:0)).toFixed(2);
-    const feed=S.src?S.src.toUpperCase():(S.title?'SEARCHING':'NO MEDIA');
-    $('cyber-log').textContent=[
-      `> FEED  // ${feed}`,
-      `> TRACK // ${S.playing?'PLAY':'IDLE'} · ${line}/${total}`,
-      `> CLOCK // ${fmtT(Math.max(0,pos())).slice(0,5)} · ${S.dur?fmtT(S.dur).slice(0,5):'--:--'}`,
-      `> SYNC  // ${offset.startsWith('-')?'':'+'}${offset}s`
-    ].join('\n');
-    $('cyber-state').textContent=S.playing?'AUDIO LINK / ACTIVE':'AUDIO LINK / STANDBY';
-    [...$('cyber-spectrum').children].forEach((bar,index)=>bar.style.setProperty('--lvl',Math.max(.06,Math.min(1,(S.beat||.12)+Math.abs(Math.sin(Date.now()/170+index))*0.58))));
-    if(!S.low&&Math.random()<.025){document.body.classList.add('signal-break');setTimeout(()=>document.body.classList.remove('signal-break'),160)}
-  }else if(S.visualStyle==='brainrot'&&performance.now()>=BR.next){
-    BR.next=performance.now()+760;
-    $('br-sigma').textContent=Math.floor(6700+RR()*93000).toLocaleString();
-    $('br-gyatt').textContent='LEVEL '+Math.floor(7+RR()*94);
-    $('br-tax').textContent=RR()>.24?'ACTIVE 🍟':'COLLECTED 🍟';
-    $('br-status').textContent=pick(['RIZZ OVERFLOW','SKIBIDI DETECTED','OHIO ALERT','SIGMA MODE: ON','BABY GRONK INBOUND']);
-    $('br-ticker').textContent=pick([
-      '🚨 OHIO ALERT // BABY GRONK HAS SCORED // MEWING STREAK: 420H 🚨',
-      '💀 FANUM TAX AUDIT // RIZZ LEVELS UNSTABLE // SIGMA ONLINE 💀',
-      '⚠️ SKIBIDI SIGNAL DETECTED // CERTIFIED LOCKED IN // NO CAP ⚠️'
-    ]);
-    if(!S.low&&RR()<.012){document.body.classList.add('signal-break');setTimeout(()=>document.body.classList.remove('signal-break'),150)}
-  }
-}
-setInterval(updateThemeHud,250);
 async function provNetease(){
   const r=await getJSON('https://music.163.com/api/search/get?'+qs({s:clean(S.title)+' '+mainArtist(S.artist),type:1,limit:6}));
   const songs=((r.result&&r.result.songs)||[]).map(x=>({id:x.id,title:x.name,artist:(x.artists||[]).map(a=>a.name).join(', '),dur:(x.duration||0)/1000}))
@@ -1440,7 +1780,6 @@ function processAlbumArt(src){
   }
   const img=new Image();
   img.onload=()=>{
-    // Extract vibrant accent color
     const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(img,0,0,24,24);
     const d=x.getImageData(0,0,24,24).data;let best=-1,bh=0,bs=0;const px=[];
     for(let i=0;i<d.length;i+=4){
@@ -1450,11 +1789,12 @@ function processAlbumArt(src){
     }
     S.baseAccent=bs<.15?'hsl(0,0%,94%)':`hsl(${bh.toFixed(0)},${Math.max(65,bs*100).toFixed(0)}%,64%)`;
     px.sort((a,b)=>b[3]-a[3]);
-    if(S.visualStyle==='default')S.palHex=px.slice(0,4).map(p=>((p[0]<<16)|(p[1]<<8)|p[2]));
-    if(S.autoAccent&&S.visualStyle==='default')setAccent(S.baseAccent);
-    else updateLightTexture(S.accentHex);
+    S.palHex=px.slice(0,4).map(p=>((p[0]<<16)|(p[1]<<8)|p[2]));
+    if(S.visualStyle==='default'){
+      if(S.autoAccent)setAccent(S.baseAccent);
+      else updateLightTexture(S.accentHex);
+    }
 
-    // Upload downscaled texture to GPU background sprite
     if(GPU.ready){
       const bc=document.createElement('canvas');bc.width=bc.height=128;
       const bx=bc.getContext('2d');bx.filter='saturate(1.4)';bx.drawImage(img,0,0,128,128);
@@ -1491,6 +1831,7 @@ function applyBgMode(m){
 function onAudio(a){
   if(!a||!(a.length>=1))return;
   const band=(lo,hi)=>{let v=0;for(let k=lo;k<hi;k++)v+=(a[k]||0)+(a[64+k]||0);return v/((hi-lo)*2)};
+  AU.bands=Array.from({length:12},(_,i)=>band(Math.floor(i*64/12),Math.floor((i+1)*64/12)));
   const rl=band(0,5),rm=band(8,30),rh=band(36,63),rt=band(0,63),now=performance.now();
   const P=AU.pk||(AU.pk={l:.001,m:.001,h:.001,t:.001});
   const dk=S.playing?1:0;
@@ -1512,21 +1853,51 @@ function onGpuTick(ticker){
   S.beatS+=(S.beat-S.beatS)*(S.beat>S.beatS?.15:.05);
   const R=S.low?Math.min(S.react,.25):S.react;
 
-  // Background drift & beat reaction on GPU sprites
   if(GPU.ready){
     const t=now/1000;
+    const cw=GPU.app.screen.width,ch=GPU.app.screen.height;
+
+    if(now>=STYLE_UI.nextUpdate){
+      STYLE_UI.nextUpdate=now+250;
+      updateStyleInterface(now);
+    }
+    pulseThemeSignal(now);
+
     if(S.bgMode==='drift'&&S.playing&&!S.low){
-      const cw=GPU.app.screen.width,ch=GPU.app.screen.height;
       GPU.bgSprite.x=cw/2+Math.sin(t*0.18)*cw*0.03;
       GPU.bgSprite.y=ch/2+Math.cos(t*0.14)*ch*0.025;
       GPU.bgSprite.angle=Math.sin(t*0.11)*1.2;
     }
+
+    // Synthwave scrolling grid & pulsing retro sun
+    if(S.visualStyle==='synthwave'){
+      const spd=S.playing?(1.6+S.beatS*3.5):0.6;
+      GPU.gridScroll=(GPU.gridScroll+dt*spd)%14;
+      drawSynthwaveGrid(cw,ch,GPU.gridScroll);
+      const sunPulse=1+S.beatS*0.08*R;
+      GPU.synthSun.scale.set(sunPulse);
+    }
+
+    // Cyberpunk CRT scanline roll & micro-glitch jitter
+    if(S.visualStyle==='cyberpunk'){
+      GPU.scanlines.tilePosition.y=S.low?0:(GPU.scanlines.tilePosition.y+dt*28)%4;
+      GPU.glitchTimer-=dt;
+      if(GPU.glitchTimer<=0&&!S.low){
+        GPU.glitchTimer=rnd(0.25,1.8);
+        if(S.cur&&S.cur.container&&RR()<0.45){
+          const gc=S.cur.container;
+          const ox=gc.x;
+          gc.x=ox+rnd(-12,12);
+          setTimeout(()=>{if(gc&&!gc.destroyed)gc.x=ox},45);
+        }
+      }
+    }
+
     if(GPU.tickerText.text){
       tickerOffset=(tickerOffset+dt*55)%Math.max(1,GPU.tickerText.width*0.5);
       GPU.tickerText.x=-tickerOffset;
     }
 
-    // Ambient spotlight smooth follow + kick/drop pulse
     GPU.lightX+=(GPU.lightTargetX-GPU.lightX)*0.08;
     GPU.lightY+=(GPU.lightTargetY-GPU.lightY)*0.08;
     GPU.lightSprite.position.set(GPU.lightX,GPU.lightY);
@@ -1553,11 +1924,10 @@ function onGpuTick(ticker){
     GPU.lightSprite.alpha=S.low?0:GPU.lightAlpha;
     GPU.lightSprite.scale.set(GPU.lightScale);
 
-    // Subtle idle camera breathing
     if(!S.low){
       const breath=1+S.beatS*0.008*R+Math.sin(t*0.25)*0.006;
-      GPU.worldContainer.position.set(GPU.app.screen.width/2,GPU.app.screen.height/2);
-      GPU.worldContainer.pivot.set(GPU.app.screen.width/2,GPU.app.screen.height/2);
+      GPU.worldContainer.position.set(cw/2,ch/2);
+      GPU.worldContainer.pivot.set(cw/2,ch/2);
       GPU.worldContainer.scale.set(breath);
       GPU.worldContainer.angle=Math.sin(t*0.16)*0.45;
     }
@@ -1569,7 +1939,6 @@ function onGpuTick(ticker){
   }
   if(SY.flashT&&now-SY.flashT>3500){SY.flashT=0;status(S.src||'')}
 
-  // Idle Clock Mode
   const idle=S.clockOn&&(!S.playing||!S.title)&&now-S.idleSince>3000;
   if(idle){
     if(!S.clockMode){S.clockMode=true;if(GPU.tickerText)GPU.tickerText.alpha=0;$('info').style.visibility='hidden'}
@@ -1641,10 +2010,26 @@ function layout(){
   GPU.lightTargetY=S.scene.y+S.scene.h/2;
   redrawBackdrop();
   S.idx=-99;
+  reportHudBounds();
+}
+function reportHudBounds(){
+  const bridge=window.chrome&&window.chrome.webview;
+  if(!bridge)return;
+  const buttons=Array.from(document.querySelectorAll('#style-bar button,#sync button,#genius-link')).map(b=>{
+    const r=b.getBoundingClientRect();
+    return{left:r.left,top:r.top,right:r.right,bottom:r.bottom};
+  });
+  bridge.postMessage({type:'hudBounds',data:{width:innerWidth,height:innerHeight,buttons}});
 }
 addEventListener('resize',()=>{clearTimeout(window._rzT);window._rzT=setTimeout(layout,250)});
 
-/* ---------- Sync & Track State ---------- */
+/* ---------- Style & Sync Controls ---------- */
+$('style-bar').addEventListener('click',e=>{
+  const b=e.target instanceof Element?e.target.closest('button'):null;
+  if(!b||!b.dataset.st)return;
+  setVisualStyle(b.dataset.st);
+});
+
 function resetSync(key){SY.key=key;SY.on=[];SY.auto=0;SY.last=-1;try{SY.nudge=+(localStorage.getItem('kl:'+key)||0)}catch(e){SY.nudge=0}updNudge()}
 function saveNudge(){try{SY.nudge?localStorage.setItem('kl:'+SY.key,SY.nudge.toFixed(2)):localStorage.removeItem('kl:'+SY.key)}catch(e){}}
 function updNudge(){const v=SY.nudge;$('nv').textContent=(v>0?'+':'')+v.toFixed(2)+'s'}
@@ -1656,11 +2041,17 @@ $('sync').addEventListener('click',e=>{
 });
 
 function setTrack(title,artist,album){
-  if(!title)return;
-  const changed=title!==S.title||artist!==S.artist;
-  S.title=title||'';S.artist=artist||'';S.album=album||'';
+  const nextTitle=title||'',nextArtist=artist||'',nextAlbum=album||'';
+  const changed=nextTitle!==S.title||nextArtist!==S.artist||nextAlbum!==S.album;
+  S.title=nextTitle;S.artist=nextArtist;S.album=nextAlbum;
   if(!changed)return;
   $('t').textContent=S.title;$('a').textContent=S.artist;
+  if(!S.title){
+    ++S.reqId;S.lines=[];S.idx=-99;S.src='';resetSync('');
+    if(GPU.tickerText)GPU.tickerText.text='';
+    status('GPU READY · WAITING FOR MUSIC');
+    return;
+  }
   if(GPU.tickerText){
     const one=(S.title+' — ').toUpperCase();
     GPU.tickerText.style.fontSize=Math.round((S.scene&&S.scene.h||GPU.app.screen.height)*0.23);
@@ -1673,10 +2064,11 @@ function setTrack(title,artist,album){
 
 const wpColor=v=>{const [r,g,b]=v.split(' ').map(n=>Math.round(+n*255));return`rgb(${r},${g},${b})`};
 
-/* ---------- Android WebView Bridge Listeners ---------- */
+/* ---------- Wallpaper Engine & WebView2 Bridge Listeners ---------- */
 window.wallpaperPropertyListener={applyUserProperties(p){
   if(!p||typeof p!=='object')return;
   for(const k in p)if(!p[k]||typeof p[k]!=='object'||p[k].value==null)delete p[k];
+  try{if(p.style)setVisualStyle(p.style.value);}catch(e){}
   try{if(p.offset)S.offset=+p.offset.value||0;}catch(e){}
   try{if(p.dim){S.dim=Math.max(0,Math.min(1,(+p.dim.value||0)/100));redrawBackdrop()}}catch(e){}
   try{if(p.invert)root.classList.toggle('inv',!!p.invert.value);}catch(e){}
@@ -1699,8 +2091,7 @@ window.wallpaperPropertyListener={applyUserProperties(p){
       synthwave:{theme:'mixed',layout:'auto',chaos:.35,react:.75,carry:true,style:'synthwave'},
       cyberpunk:{theme:'energetic',layout:'auto',chaos:.65,react:.95,carry:true,style:'cyberpunk'},
       brainrot:{theme:'energetic',layout:'auto',chaos:.82,react:1,carry:false,style:'brainrot'}}[p.preset.value];
-    if(P){S.theme=P.theme;S.layout=P.layout;S.chaos=P.chaos;S.react=P.react;S.carry=P.carry;if(P.bg)applyBgMode(P.bg);setVisualStyle(P.style);S.idx=-99}}}catch(e){}
-  try{if(p.style&&p.style.value!=='auto')setVisualStyle(p.style.value);else if(p.style&&p.preset&&p.preset.value==='custom')setVisualStyle('default')}catch(e){}
+    if(P){S.theme=P.theme;S.layout=P.layout;S.chaos=P.chaos;S.react=P.react;S.carry=P.carry;if(P.bg)applyBgMode(P.bg);if(P.style)setVisualStyle(P.style);S.idx=-99}}}catch(e){}
   try{if(p.bgmode)applyBgMode(p.bgmode.value);}catch(e){}
   try{if(p.lowpower){S.low=p.lowpower.value}}catch(e){}
   try{if(p.choreo){S.choreo=p.choreo.value;S.idx=-99}}catch(e){}
@@ -1716,6 +2107,7 @@ window.wallpaperPropertyListener={applyUserProperties(p){
   try{if(p.layoutmode){S.layoutMode=p.layoutmode.value;re=true}}catch(e){}
   try{if(p.monitors&&p.monitors.value){S.monitors=p.monitors.value;re=true}}catch(e){}
   if(re)try{layout()}catch(e){}
+  else try{reportHudBounds()}catch(e){}
 }};
 
 (async function boot(){
