@@ -111,6 +111,8 @@ public static class DesktopWallpaperHost
     private static string _lastOrderCheck = "None recorded";
     private static int _orderRepairs;
     private static DispatcherTimer? _watchdog;
+    private static Window? _attachedWindow;
+    private static nint _attachedHwnd;
     public static DesktopAttachMode CurrentMode { get; private set; } = DesktopAttachMode.AutoShell;
     public static string ModeDescription { get; private set; } = "Initializing";
     public static string TargetMonitorDeviceName { get; set; } = "";
@@ -147,6 +149,9 @@ public static class DesktopWallpaperHost
     public static void Attach(Window window, DesktopAttachMode mode = DesktopAttachMode.AutoShell)
     {
         var hwnd = new WindowInteropHelper(window).EnsureHandle();
+        Detach(_attachedWindow);
+        _attachedWindow = window;
+        _attachedHwnd = hwnd;
         CurrentMode = mode;
         ApplyMode(window, hwnd);
 
@@ -155,32 +160,39 @@ public static class DesktopWallpaperHost
         _watchdog.Tick += (_, _) => MaintainZOrder(window, hwnd);
         _watchdog.Start();
 
-        SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
-        SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
-        window.Closed += (_, _) =>
-        {
-            _watchdog?.Stop();
-            SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
-            SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
-            // Do not reset the user's static wallpaper when the live window closes.
-        };
+        // Do not reset the user's static wallpaper when the live window closes.
+    }
 
-        void OnDisplaySettingsChanged(object? sender, EventArgs e) =>
-            window.Dispatcher.InvokeAsync(() => ApplyMode(window, hwnd));
+    public static void Detach(Window? window)
+    {
+        if (window is null || !ReferenceEquals(_attachedWindow, window)) return;
+        _watchdog?.Stop();
+        _watchdog = null;
+        SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        _attachedWindow = null;
+        _attachedHwnd = 0;
+    }
 
-        void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
+    private static void OnDisplaySettingsChanged(object? sender, EventArgs e) =>
+        _attachedWindow?.Dispatcher.InvokeAsync(() => ApplyMode(_attachedWindow, _attachedHwnd));
+
+    private static void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category is not (UserPreferenceCategory.Desktop or UserPreferenceCategory.General)) return;
+        var window = _attachedWindow;
+        var hwnd = _attachedHwnd;
+        if (window is null) return;
+        window.Dispatcher.InvokeAsync(() =>
         {
-            if (e.Category is UserPreferenceCategory.Desktop or UserPreferenceCategory.General)
-                window.Dispatcher.InvokeAsync(() =>
-                {
-                    var parent = GetParent(hwnd);
-                    if (CurrentMode == DesktopAttachMode.AutoShell && (parent == 0 || !IsWindow(parent)))
-                        ApplyMode(window, hwnd);
-                });
-        }
+            if (!ReferenceEquals(_attachedWindow, window)) return;
+            var parent = GetParent(hwnd);
+            if (CurrentMode == DesktopAttachMode.AutoShell && (parent == 0 || !IsWindow(parent)))
+                ApplyMode(window, hwnd);
+        });
     }
 
     public static void SetMode(Window window, DesktopAttachMode mode)

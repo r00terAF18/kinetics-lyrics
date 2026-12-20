@@ -2,6 +2,7 @@ using System.IO;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using KineticLyrics;
 using Microsoft.Web.WebView2.Core;
@@ -151,6 +152,8 @@ public partial class MainWindow : Window
     private double _lastSentPos = -1;
     private double _lastSentDur = -1;
     private int _tickCounter;
+    private bool _explicitExit;
+    private bool _cleanedUp;
 
     public long RenderFrameCount { get; private set; }
 
@@ -196,8 +199,25 @@ public partial class MainWindow : Window
         };
         _bridgeTimer.Tick += OnBridgeTick;
 
+        SourceInitialized += OnSourceInitialized;
         Loaded += OnLoaded;
         Closed += OnClosed;
+    }
+
+    private void OnSourceInitialized(object? sender, EventArgs e)
+    {
+        if (PresentationSource.FromVisual(this) is HwndSource source)
+        {
+            source.AddHook(WndProc);
+            source.Disposed += (_, _) => CleanupClosed();
+        }
+    }
+
+    private nint WndProc(nint hwnd, int msg, nint wParam, nint lParam, ref bool handled)
+    {
+        if (msg is 0x0002 or 0x0082) // WM_DESTROY / WM_NCDESTROY
+            CleanupClosed();
+        return 0;
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -360,8 +380,14 @@ public partial class MainWindow : Window
         catch { }
     }
 
-    private void OnClosed(object? sender, EventArgs e)
+    private void OnClosed(object? sender, EventArgs e) => CleanupClosed();
+
+    private void CleanupClosed()
     {
+        if (_cleanedUp) return;
+        _cleanedUp = true;
+
+        DesktopWallpaperHost.Detach(this);
         _settingsWindow?.Close();
         _hudMouseForwarder?.Dispose();
         _bridgeTimer.Stop();
@@ -369,6 +395,23 @@ public partial class MainWindow : Window
         _audio.Dispose();
         _library?.Dispose();
         _trayIcon?.Dispose();
+
+        // Explorer destroys the wallpaper WorkerW when the desktop slideshow advances.
+        // Windows then destroys our child HWND, so rebuild the window if we did not ask to exit.
+        if (!_explicitExit && !App.IsShuttingDown && !Dispatcher.HasShutdownStarted && !Dispatcher.HasShutdownFinished)
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+            {
+                if (_explicitExit || App.IsShuttingDown || Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished) return;
+                var window = new MainWindow();
+                Application.Current.MainWindow = window;
+                window.Show();
+            });
+    }
+
+    private void ExitApplication()
+    {
+        _explicitExit = true;
+        Application.Current.Shutdown();
     }
 
     private void UpdateHudMouseForwarding()
@@ -713,7 +756,7 @@ public partial class MainWindow : Window
         });
 
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("Exit Wallpaper", null, (_, _) => Dispatcher.Invoke(Close));
+        menu.Items.Add("Exit Wallpaper", null, (_, _) => Dispatcher.Invoke(ExitApplication));
         _trayIcon.ContextMenuStrip = menu;
     }
 }

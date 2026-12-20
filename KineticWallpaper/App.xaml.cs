@@ -6,15 +6,19 @@ namespace KineticWallpaper;
 
 public partial class App : Application
 {
+    public static bool IsShuttingDown { get; private set; }
+
     public App()
     {
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+        SessionEnding += (_, _) => IsShuttingDown = true;
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
+        IsShuttingDown = true;
         LogCrash("DispatcherUnhandledException", e.Exception);
         MessageBox.Show(
             $"Kinetic Wallpaper encountered an error:\n\n{e.Exception.Message}\n\nDetails saved to %LocalAppData%\\KineticLyrics\\crash.log",

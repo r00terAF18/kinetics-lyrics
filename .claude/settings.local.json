@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-WinEvent *)",
+      "PowerShell(Get-WinEvent -LogName Application -MaxEvents 20000 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'KineticWallpaper' } | Select-Object -First 20 TimeCreated,Id,ProviderName,@{n='m';e={\\(\\($_.Message -split \"`n\"\\) | Select-Object -First 6\\) -join ' | '}} | Format-List)"
+    ]
+  }
+}
