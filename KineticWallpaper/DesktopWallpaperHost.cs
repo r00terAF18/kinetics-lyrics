@@ -2,7 +2,6 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Interop;
-using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
@@ -36,7 +35,6 @@ public static class DesktopWallpaperHost
 
     private const uint SwpNoSize = 0x0001;
     private const uint SwpNoMove = 0x0002;
-    private const uint SwpNoZOrder = 0x0004;
     private const uint SwpNoActivate = 0x0010;
     private const uint SwpFrameChanged = 0x0020;
     private const uint SwpShowWindow = 0x0040;
@@ -46,14 +44,11 @@ public static class DesktopWallpaperHost
     private const int SmXVirtualScreen = 76;
     private const int SmYVirtualScreen = 77;
 
-    private const uint SpiSetDeskWallpaper = 0x0014;
-    private const uint SpifSendChange = 0x0002;
-
-    [StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
-    private struct RECT { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Rect { public int Left, Top, Right, Bottom; }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct POINT { public int X, Y; }
+    private struct Point { public int X, Y; }
 
     private delegate bool EnumWindowsProc(nint hwnd, nint lParam);
 
@@ -82,7 +77,7 @@ public static class DesktopWallpaperHost
     private static extern nint GetParent(nint hWnd);
 
     [DllImport("user32.dll")]
-    private static extern nint WindowFromPoint(POINT point);
+    private static extern nint WindowFromPoint(Point point);
 
     [DllImport("user32.dll")]
     private static extern nint GetAncestor(nint hWnd, uint flags);
@@ -97,16 +92,13 @@ public static class DesktopWallpaperHost
     private static extern bool SetWindowPos(nint hWnd, nint hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
 
     [DllImport("user32.dll")]
-    private static extern bool GetClientRect(nint hWnd, out RECT lpRect);
+    private static extern bool GetClientRect(nint hWnd, out Rect lpRect);
 
     [DllImport("user32.dll")]
-    private static extern bool GetWindowRect(nint hWnd, out RECT lpRect);
+    private static extern bool GetWindowRect(nint hWnd, out Rect lpRect);
 
     [DllImport("user32.dll")]
     private static extern int GetSystemMetrics(int nIndex);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern bool SystemParametersInfo(uint uiAction, uint uiParam, string? pvParam, uint fWinIni);
 
     private static string _lastOrderCheck = "None recorded";
     private static int _orderRepairs;
@@ -136,7 +128,7 @@ public static class DesktopWallpaperHost
 
     public static bool IsDesktopPoint(int x, int y)
     {
-        var hit = WindowFromPoint(new POINT { X = x, Y = y });
+        var hit = WindowFromPoint(new Point { X = x, Y = y });
         if (hit == 0) return false;
 
         var root = GetAncestor(hit, 2); // GA_ROOT
@@ -244,14 +236,7 @@ public static class DesktopWallpaperHost
         if (ok) _orderRepairs++;
     }
 
-    private static bool _software;
-    public static void SetSoftwareRendering(Window window, bool enabled)
-    {
-        _software = enabled;
-        if (PresentationSource.FromVisual(window)?.CompositionTarget is HwndTarget target)
-            target.RenderMode = enabled ? RenderMode.SoftwareOnly : RenderMode.Default;
-        window.InvalidateVisual();
-    }
+    private const bool _software = false;
 
     private static void ApplyMode(Window window, nint hwnd)
     {
@@ -260,129 +245,132 @@ public static class DesktopWallpaperHost
         if (HwndSource.FromHwnd(hwnd)?.CompositionTarget is HwndTarget target)
             target.RenderMode = _software ? RenderMode.SoftwareOnly : RenderMode.Default;
 
-        if (CurrentMode == DesktopAttachMode.FloatingWindow)
+        switch (CurrentMode)
         {
-            SetParent(hwnd, 0);
-            var style = GetWindowLongPtr(hwnd, GwlStyle);
-            SetWindowLongPtr(hwnd, GwlStyle, (style & ~WsChild) | WsPopup | WsVisible);
-
-            var exStyle = GetWindowLongPtr(hwnd, GwlExStyle);
-            SetWindowLongPtr(hwnd, GwlExStyle, exStyle & ~WsExNoActivate);
-
-            window.WindowState = WindowState.Normal;
-            window.Left = 120;
-            window.Top = 120;
-            window.Width = 1280;
-            window.Height = 720;
-            window.Topmost = false;
-            window.Show();
-            window.Activate();
-
-            ModeDescription = "Floating Window";
-            return;
-        }
-
-        if (CurrentMode == DesktopAttachMode.BottomMostWindow)
-        {
-            PinToBottom(window, hwnd);
-            return;
-        }
-
-        try
-        {
-            var progman = FindWindow("Progman", null);
-            if (progman == 0)
+            case DesktopAttachMode.FloatingWindow:
             {
+                SetParent(hwnd, 0);
+                var style = GetWindowLongPtr(hwnd, GwlStyle);
+                SetWindowLongPtr(hwnd, GwlStyle, (style & ~WsChild) | WsPopup | WsVisible);
+
+                var exStyle = GetWindowLongPtr(hwnd, GwlExStyle);
+                SetWindowLongPtr(hwnd, GwlExStyle, exStyle & ~WsExNoActivate);
+
+                window.WindowState = WindowState.Normal;
+                window.Left = 120;
+                window.Top = 120;
+                window.Width = 1280;
+                window.Height = 720;
+                window.Topmost = false;
+                window.Show();
+                window.Activate();
+
+                ModeDescription = "Floating Window";
+                return;
+            }
+            case DesktopAttachMode.BottomMostWindow:
                 PinToBottom(window, hwnd);
                 return;
-            }
-
-            // On a raised desktop these planes usually already exist. Requesting them
-            // again on every mode switch can disturb the very order we are establishing.
-            if (FindWindowEx(progman, 0, "WorkerW", null) == 0 ||
-                FindWindowEx(progman, 0, "SHELLDLL_DefView", null) == 0)
-                SendMessageTimeout(progman, WmSpawnWorker, 0xD, 0x1, 2, 1000, out _);
-
-            int physW = Math.Max(640, GetSystemMetrics(SmCxVirtualScreen));
-            int physH = Math.Max(480, GetSystemMetrics(SmCyVirtualScreen));
-            if (GetClientRect(progman, out var rc) && rc.Right - rc.Left > 100 && rc.Bottom - rc.Top > 100)
-            {
-                physW = rc.Right - rc.Left;
-                physH = rc.Bottom - rc.Top;
-            }
-
-            SyncWpfLogicalSize(window, physW, physH);
-
-            var style = GetWindowLongPtr(hwnd, GwlStyle);
-            SetWindowLongPtr(hwnd, GwlStyle, (style & ~WsPopup) | WsChild | WsClipSiblings | WsVisible);
-
-            var exStyle = GetWindowLongPtr(hwnd, GwlExStyle);
-            SetWindowLongPtr(hwnd, GwlExStyle, (exStyle & ~WsExAppWindow) | WsExNoActivate | WsExToolWindow);
-
-            var shellDefView = FindWindowEx(progman, 0, "SHELLDLL_DefView", null);
-            bool raised = shellDefView != 0 && (GetWindowLongPtr(progman, GwlExStyle) & WsExNoRedirectionBitmap) != 0;
-            if (raised)
-            {
-                // ScreenPlay's 24H2 approach: parent into the wallpaper WorkerW (a child of Progman,
-                // the one WITHOUT SHELLDLL_DefView), not into Progman itself, and do NOT use a layered window.
-                nint wallWorker = 0;
-                for (var w = FindWindowEx(progman, 0, "WorkerW", null); w != 0; w = FindWindowEx(progman, w, "WorkerW", null))
-                    if (UsableWorker(w, progman)) { wallWorker = w; break; }
-                if (wallWorker == 0)
-                    throw new InvalidOperationException("Raised desktop: no wallpaper WorkerW child of Progman found.");
-                if (!IsWindowVisible(wallWorker)) ShowWindow(wallWorker, 5);
-                GetWindowRect(wallWorker, out var wr);
-                var (screenX, screenY, screenWidth, screenHeight) = GetTargetScreenRect();
-                int workerRelX = screenX - wr.Left;
-                int workerRelY = screenY - wr.Top;
-                SyncWpfLogicalSize(window, screenWidth, screenHeight);
-                Marshal.SetLastPInvokeError(0);
-                SetParent(hwnd, wallWorker);
-                int error = Marshal.GetLastWin32Error();
-                if (GetParent(hwnd) != wallWorker)
-                    throw new System.ComponentModel.Win32Exception(error, $"Raised desktop SetParent(WorkerW) failed ({error}).");
-                if (!SetWindowPos(hwnd, 0, workerRelX, workerRelY, screenWidth, screenHeight, SwpNoActivate | SwpShowWindow | SwpFrameChanged))
-                    throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
-                ModeDescription = $"Raised desktop / WorkerW 0x{wallWorker:X} ({screenWidth}x{screenHeight} @ {workerRelX},{workerRelY})";
-                return;
-            }
-            nint worker = 0;
-            if (shellDefView != 0)
-            {
-                var candidate = FindWindowEx(progman, shellDefView, "WorkerW", null);
-                if (UsableWorker(candidate, progman)) worker = candidate;
-            }
-
-            // Classic desktop: find the background sibling below the icon host.
-            if (worker == 0)
-                EnumWindows((topHandle, _) =>
+            case DesktopAttachMode.AutoShell:
+            default:
+                try
                 {
-                    if (FindWindowEx(topHandle, 0, "SHELLDLL_DefView", null) == 0) return true;
-                    var candidate = FindWindowEx(0, topHandle, "WorkerW", null);
-                    if (UsableWorker(candidate, progman)) worker = candidate;
-                    return worker == 0;
-                }, 0);
+                    var progman = FindWindow("Progman", null);
+                    if (progman == 0)
+                    {
+                        PinToBottom(window, hwnd);
+                        return;
+                    }
 
-            if (worker == 0 || !GetWindowRect(worker, out var bounds))
-                throw new InvalidOperationException("No visible desktop-sized background WorkerW found.");
+                    // On a raised desktop these planes usually already exist. Requesting them
+                    // again on every mode switch can disturb the very order we are establishing.
+                    if (FindWindowEx(progman, 0, "WorkerW", null) == 0 ||
+                        FindWindowEx(progman, 0, "SHELLDLL_DefView", null) == 0)
+                        SendMessageTimeout(progman, WmSpawnWorker, 0xD, 0x1, 2, 1000, out _);
 
-            var (tx, ty, tw, th) = GetTargetScreenRect();
-            int relX = tx - bounds.Left;
-            int relY = ty - bounds.Top;
-            SetParent(hwnd, worker);
-            int parentError = Marshal.GetLastWin32Error();
-            if (GetParent(hwnd) != worker)
-                throw new System.ComponentModel.Win32Exception(parentError, $"SetParent failed ({parentError}).");
-            SyncWpfLogicalSize(window, tw, th);
-            if (!SetWindowPos(hwnd, 0, relX, relY, tw, th, SwpNoActivate | SwpShowWindow | SwpFrameChanged))
-                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
-            ModeDescription = $"Desktop WorkerW 0x{worker:X} ({tw}x{th} @ {relX},{relY})";
-        }
-        catch (Exception ex)
-        {
-            App.LogCrash("ApplyMode", ex);
-            PinToBottom(window, hwnd);
-            ModeDescription += $" (Auto attach failed: {ex.Message})";
+                    int physW = Math.Max(640, GetSystemMetrics(SmCxVirtualScreen));
+                    int physH = Math.Max(480, GetSystemMetrics(SmCyVirtualScreen));
+                    if (GetClientRect(progman, out var rc) && rc.Right - rc.Left > 100 && rc.Bottom - rc.Top > 100)
+                    {
+                        physW = rc.Right - rc.Left;
+                        physH = rc.Bottom - rc.Top;
+                    }
+
+                    SyncWpfLogicalSize(window, physW, physH);
+
+                    var style = GetWindowLongPtr(hwnd, GwlStyle);
+                    SetWindowLongPtr(hwnd, GwlStyle, (style & ~WsPopup) | WsChild | WsClipSiblings | WsVisible);
+
+                    var exStyle = GetWindowLongPtr(hwnd, GwlExStyle);
+                    SetWindowLongPtr(hwnd, GwlExStyle, (exStyle & ~WsExAppWindow) | WsExNoActivate | WsExToolWindow);
+
+                    var shellDefView = FindWindowEx(progman, 0, "SHELLDLL_DefView", null);
+                    bool raised = shellDefView != 0 && (GetWindowLongPtr(progman, GwlExStyle) & WsExNoRedirectionBitmap) != 0;
+                    if (raised)
+                    {
+                        // ScreenPlay's 24H2 approach: parent into the wallpaper WorkerW (a child of Progman,
+                        // the one WITHOUT SHELLDLL_DefView), not into Progman itself, and do NOT use a layered window.
+                        nint wallWorker = 0;
+                        for (var w = FindWindowEx(progman, 0, "WorkerW", null); w != 0; w = FindWindowEx(progman, w, "WorkerW", null))
+                            if (UsableWorker(w, progman)) { wallWorker = w; break; }
+                        if (wallWorker == 0)
+                            throw new InvalidOperationException("Raised desktop: no wallpaper WorkerW child of Progman found.");
+                        if (!IsWindowVisible(wallWorker)) ShowWindow(wallWorker, 5);
+                        GetWindowRect(wallWorker, out var wr);
+                        var (screenX, screenY, screenWidth, screenHeight) = GetTargetScreenRect();
+                        int workerRelX = screenX - wr.Left;
+                        int workerRelY = screenY - wr.Top;
+                        SyncWpfLogicalSize(window, screenWidth, screenHeight);
+                        Marshal.SetLastPInvokeError(0);
+                        SetParent(hwnd, wallWorker);
+                        int error = Marshal.GetLastWin32Error();
+                        if (GetParent(hwnd) != wallWorker)
+                            throw new System.ComponentModel.Win32Exception(error, $"Raised desktop SetParent(WorkerW) failed ({error}).");
+                        if (!SetWindowPos(hwnd, 0, workerRelX, workerRelY, screenWidth, screenHeight, SwpNoActivate | SwpShowWindow | SwpFrameChanged))
+                            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+                        ModeDescription = $"Raised desktop / WorkerW 0x{wallWorker:X} ({screenWidth}x{screenHeight} @ {workerRelX},{workerRelY})";
+                        return;
+                    }
+                    nint worker = 0;
+                    if (shellDefView != 0)
+                    {
+                        var candidate = FindWindowEx(progman, shellDefView, "WorkerW", null);
+                        if (UsableWorker(candidate, progman)) worker = candidate;
+                    }
+
+                    // Classic desktop: find the background sibling below the icon host.
+                    if (worker == 0)
+                        EnumWindows((topHandle, _) =>
+                        {
+                            if (FindWindowEx(topHandle, 0, "SHELLDLL_DefView", null) == 0) return true;
+                            var candidate = FindWindowEx(0, topHandle, "WorkerW", null);
+                            if (UsableWorker(candidate, progman)) worker = candidate;
+                            return worker == 0;
+                        }, 0);
+
+                    if (worker == 0 || !GetWindowRect(worker, out var bounds))
+                        throw new InvalidOperationException("No visible desktop-sized background WorkerW found.");
+
+                    var (tx, ty, tw, th) = GetTargetScreenRect();
+                    int relX = tx - bounds.Left;
+                    int relY = ty - bounds.Top;
+                    SetParent(hwnd, worker);
+                    int parentError = Marshal.GetLastWin32Error();
+                    if (GetParent(hwnd) != worker)
+                        throw new System.ComponentModel.Win32Exception(parentError, $"SetParent failed ({parentError}).");
+                    SyncWpfLogicalSize(window, tw, th);
+                    if (!SetWindowPos(hwnd, 0, relX, relY, tw, th, SwpNoActivate | SwpShowWindow | SwpFrameChanged))
+                        throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+                    ModeDescription = $"Desktop WorkerW 0x{worker:X} ({tw}x{th} @ {relX},{relY})";
+                }
+                catch (Exception ex)
+                {
+                    App.LogCrash("ApplyMode", ex);
+                    PinToBottom(window, hwnd);
+                    ModeDescription += $" (Auto attach failed: {ex.Message})";
+                }
+
+                break;
         }
     }
 

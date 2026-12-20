@@ -483,9 +483,12 @@ public partial class MainWindow : Window
 
     private void SetupTrayIcon()
     {
+        var trayIconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "kinetics-wallpaper.ico");
         _trayIcon = new Forms.NotifyIcon
         {
-            Icon = System.Drawing.SystemIcons.Application,
+            Icon = File.Exists(trayIconPath)
+                ? new System.Drawing.Icon(trayIconPath)
+                : System.Drawing.SystemIcons.Application,
             Text = "Kinetic Lyrics Wallpaper",
             Visible = true
         };
